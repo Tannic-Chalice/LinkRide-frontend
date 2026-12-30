@@ -10,7 +10,7 @@ import {
   Alert,
 } from 'react-native';
 
-import { loginAPI, USE_DUMMY_AUTH } from '../services/api';
+import { loginAPI } from '../services/api';
 import { saveAuthData } from '../services/storage';
 
 const LoginScreen = ({navigation}: any) => {
@@ -18,14 +18,16 @@ const LoginScreen = ({navigation}: any) => {
   const [password, setPassword] = useState('');
 
   const handleLogin = async () => {
-    if (!USE_DUMMY_AUTH && (!email || !password)) {
+    if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
     try {
       const data = await loginAPI(email, password);
-      console.log('Login success:', data);
+      if (!data.accessToken || !data.refreshToken) {
+        throw new Error('The server did not return a login.');
+      }
       await saveAuthData(data.accessToken, data.refreshToken, data.user);
       navigation.replace('Home');
     } catch (error: any) {
@@ -46,6 +48,7 @@ const LoginScreen = ({navigation}: any) => {
 
         <TextInput
           style={styles.input}
+          accessibilityLabel="College Email"
           placeholder="Enter college email"
           value={email}
           onChangeText={setEmail}
@@ -57,6 +60,7 @@ const LoginScreen = ({navigation}: any) => {
 
         <TextInput
           style={styles.input}
+          accessibilityLabel="Password"
           placeholder="Enter password"
           secureTextEntry
           value={password}
@@ -64,6 +68,8 @@ const LoginScreen = ({navigation}: any) => {
         />
 
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Login"
           style={styles.button}
           onPress={handleLogin}>
           <Text style={styles.buttonText}>

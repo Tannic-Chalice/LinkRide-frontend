@@ -14,7 +14,6 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import PrimaryButton from '../../components/PrimaryButton';
 import {RootStackParamList} from '../../navigation/types';
-import {USE_DUMMY_AUTH} from '../../services/api';
 import {sendOtp, verifyOtp} from '../../services/auth';
 import {saveAuthData} from '../../services/storage';
 import {colors, fonts} from '../../theme';
@@ -86,11 +85,6 @@ export default function OtpScreen({navigation, route}: Props) {
         Please enter the {CODE_LENGTH} digit OTP Code sent on +91
         {phone.slice(0, 2)}******{phone.slice(-2)}.
       </Text>
-      {USE_DUMMY_AUTH && (
-        <Text style={styles.testNote}>
-          Test mode: no SMS is sent. Enter any {CODE_LENGTH} digits.
-        </Text>
-      )}
 
       <View style={styles.boxes}>
         {Array.from({length: CODE_LENGTH}, (_, index) => (
@@ -165,13 +159,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
     color: colors.placeholder,
-  },
-  testNote: {
-    marginTop: 8,
-    fontFamily: fonts.headingMedium,
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.primary,
   },
   boxes: {
     flexDirection: 'row',

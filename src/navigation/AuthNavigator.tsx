@@ -38,7 +38,7 @@ import SignupScreen from '../screens/SignupScreen';
 import ScannerScreen from '../screens/Wallet/ScannerScreen';
 import TransactionsScreen from '../screens/Wallet/TransactionsScreen';
 import WalletScreen from '../screens/Wallet/WalletScreen';
-import {USE_DUMMY_AUTH} from '../services/api';
+import {PHONE_SIGN_IN} from '../services/auth';
 import {RootStackParamList} from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -47,7 +47,7 @@ export default function AuthNavigator() {
   // Phone sign-in has no backend yet, so real sign-in still uses email.
   return (
     <Stack.Navigator
-      initialRouteName={USE_DUMMY_AUTH ? 'Welcome' : 'Login'}
+      initialRouteName={PHONE_SIGN_IN ? 'Welcome' : 'Login'}
       screenOptions={{
         headerShown: false,
       }}>

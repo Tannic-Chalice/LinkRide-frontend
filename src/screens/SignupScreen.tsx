@@ -34,13 +34,12 @@ const SignupScreen = ({ navigation }: any) => {
 
     try {
       const data = await signupAPI(name, phone, email, password, confirmPassword);
-      console.log('Signup success:', data);
-      
-      if (data.accessToken) {
+
+      if (data.accessToken && data.refreshToken) {
         await saveAuthData(data.accessToken, data.refreshToken, data.user);
         navigation.replace('Home');
       } else {
-        Alert.alert('Success', 'Registration successful! Please login.', [
+        Alert.alert('Success', 'Registration successful! If you receive a confirmation email, open its link before you log in.', [
           { text: 'OK', onPress: () => navigation.navigate('Login') }
         ]);
       }

@@ -1,24 +1,22 @@
-import {USE_DUMMY_AUTH} from './api';
+// The backend signs in with email only. Turn this on once it can send and check
+// phone codes; until then the app opens on the email login.
+export const PHONE_SIGN_IN = false;
 
-// PLACEHOLDER: no SMS is sent, and any 4-digit code is accepted.
-
-const requireDummyAuth = () => {
-  if (!USE_DUMMY_AUTH) {
-    throw new Error('Phone sign-in is not connected yet.');
-  }
+type PhoneAuth = {
+  accessToken: string;
+  refreshToken: string;
+  user: {id: string; name: string; email: string};
 };
 
 // TODO(backend): send a one-time code to this number.
 export const sendOtp = async (_phone: string): Promise<void> => {
-  requireDummyAuth();
+  throw new Error('Phone sign-in is not connected yet.');
 };
 
 // TODO(backend): check the code and return the real tokens and user.
-export const verifyOtp = async (phone: string, _code: string) => {
-  requireDummyAuth();
-  return {
-    accessToken: 'dummy-access-token',
-    refreshToken: 'dummy-refresh-token',
-    user: {name: 'Test Student', phone},
-  };
+export const verifyOtp = async (
+  _phone: string,
+  _code: string,
+): Promise<PhoneAuth> => {
+  throw new Error('Phone sign-in is not connected yet.');
 };

@@ -1,6 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const saveAuthData = async (accessToken: string, refreshToken: string, user: any) => {
+export const saveAuthData = async (
+  accessToken: string,
+  refreshToken: string,
+  user: any,
+) => {
   try {
     if (accessToken) await AsyncStorage.setItem('accessToken', accessToken);
     if (refreshToken) await AsyncStorage.setItem('refreshToken', refreshToken);
@@ -26,7 +30,7 @@ export const getAuthData = async () => {
     const refreshToken = await AsyncStorage.getItem('refreshToken');
     const userStr = await AsyncStorage.getItem('user');
     const user = userStr ? JSON.parse(userStr) : null;
-    return { accessToken, refreshToken, user };
+    return {accessToken, refreshToken, user};
   } catch (e) {
     console.error('Failed to fetch auth data', e);
     return null;
