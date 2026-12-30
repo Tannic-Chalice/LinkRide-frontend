@@ -47,3 +47,8 @@ export const recentMonths = (from: Date, count: number) =>
       label: `${MONTHS[date.getMonth()]} ${date.getFullYear()}`,
     };
   });
+
+// Reads a date sent by the backend, which can have more than three decimals on
+// the seconds. Not every JavaScript engine accepts those.
+export const parseDate = (iso: string) =>
+  new Date(iso.replace(/(\.\d{3})\d+/, '$1'));
