@@ -1,7 +1,13 @@
 import React from 'react';
+import {PermissionsAndroid, PermissionStatus} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Geolocation from '@react-native-community/geolocation';
+import {jest} from '@jest/globals';
 import renderer, {act} from 'react-test-renderer';
 
 import App from '../App';
+import {resetOffer} from '../src/state/offer';
+import {resetBackend, state, TOKEN} from './backend';
 
 let tree: renderer.ReactTestRenderer;
 
@@ -14,7 +20,7 @@ export const findAll = (label: string, prop: string) =>
 export const find = (label: string, prop: string) => {
   const matches = findAll(label, prop);
   if (!matches.length) {
-    throw new Error(`Nothing labelled "${label}"`);
+    throw new Error(`Nothing labelled "${label}" on: ${text()}`);
   }
   return matches[matches.length - 1];
 };
@@ -25,11 +31,38 @@ export const press = (label: string) =>
 export const type = (label: string, value: string) =>
   act(async () => find(label, 'onChangeText').props.onChangeText(value));
 
+// Everything written on the open screens, the newest screen last.
 export const text = () =>
   tree.root
     .findAll(n => (n.type as unknown) === 'Text')
     .map(n => [n.props.children].flat(3).join(''))
     .join('|');
+
+// Lets time pass, so that screens check again. Needs fake timers.
+export const wait = (ms: number) =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+
+// Presses a button of the last alert. Pass the spy on Alert.alert.
+export const pressAlert = (alert: {mock: {calls: any[][]}}, label: string) =>
+  act(async () => {
+    const buttons = alert.mock.calls[alert.mock.calls.length - 1][2];
+    await buttons.find((button: any) => button.text === label).onPress?.();
+  });
+
+export const allowLocation = (allowed: boolean) => {
+  jest.spyOn(PermissionsAndroid, 'check').mockResolvedValue(allowed);
+  jest
+    .spyOn(PermissionsAndroid, 'request')
+    .mockResolvedValue((allowed ? 'granted' : 'denied') as PermissionStatus);
+  jest.mocked(Geolocation.getCurrentPosition).mockImplementation(done =>
+    done({
+      coords: {latitude: 12.96, longitude: 77.51},
+      timestamp: Date.now(),
+    } as any),
+  );
+};
 
 export const openApp = () =>
   act(async () => {
@@ -38,15 +71,26 @@ export const openApp = () =>
 
 export const closeApp = () => act(async () => tree.unmount());
 
-// Opens the app and signs in with a sample number.
-export const signIn = async () => {
+// A fresh backend and phone, with nobody logged in.
+export const reset = async () => {
+  resetBackend();
+  resetOffer();
+  allowLocation(true);
+  await AsyncStorage.clear();
+};
+
+// Opens the app with someone logged in, on the side they used last.
+export const openLoggedIn = async (
+  mode: 'riding' | 'driving' = 'riding',
+  change?: (backend: typeof state) => void,
+) => {
+  await reset();
+  change?.(state);
+  await AsyncStorage.multiSet([
+    ['accessToken', TOKEN],
+    ['refreshToken', 'test-refresh'],
+    ['user', '{}'],
+    ['mode', mode],
+  ]);
   await openApp();
-  await press('Continue');
-  await press('Continue');
-  await type('Phone number', '9876543210');
-  await press('Sign In');
-  await press('Next');
-  await type('OTP code', '1234');
-  await press('NEXT');
-  await press('Skip for now');
 };

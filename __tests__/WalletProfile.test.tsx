@@ -1,118 +1,111 @@
-import {Alert} from 'react-native';
-import {afterEach, beforeEach, expect, it, jest} from '@jest/globals';
-import {act} from 'react-test-renderer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {afterEach, expect, it, jest} from '@jest/globals';
 
-import {closeApp, find, press, signIn, text, type} from '../testUtils/app';
+import {
+  closeApp,
+  openLoggedIn,
+  press,
+  text,
+  type,
+  wait,
+} from '../testUtils/app';
+import {called, state} from '../testUtils/backend';
 
-const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-
-beforeEach(async () => {
-  alert.mockClear();
-  await signIn();
-});
-afterEach(closeApp);
-
-it('deposits into the test wallet and lists it', async () => {
-  await press('Wallet');
-  expect(text()).toContain('Rs 400');
-  await press('Rs 300');
-  await press('Deposit');
-  expect(alert).toHaveBeenLastCalledWith(
-    'Enter your UPI ID',
-    expect.any(String),
-  );
-
-  await type('UPI ID', 'student@okaxis');
-  await press('Deposit');
-  expect(text()).toContain('Payment Details');
-  await press('DEPOSIT');
-  await press('View Receipt');
-  expect(text()).toContain('student@okaxis');
-  await press('Done');
-  expect(text()).toContain('Rs 700');
-  await press('Transactions');
-  expect(text()).toContain('+ Rs 300');
+afterEach(async () => {
+  await closeApp();
+  jest.useRealTimers();
 });
 
-it('pays a scanned code, but not more than the wallet holds', async () => {
+it('says that the wallet is coming soon, without a made-up balance', async () => {
+  await openLoggedIn();
   await press('Wallet');
-  await press('Scan QR code');
-  await press('Torch');
-  await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 1400));
+  expect(text()).toContain('The wallet is coming soon.');
+  expect(text()).toContain('Soon');
+});
+
+it('shows the profile and saves changes to it', async () => {
+  await openLoggedIn();
+  await press('Me');
+  expect(text()).toContain('4.8 rating');
+  expect(text()).toContain('₹1,240');
+  await press('My details');
+  await type('Name', 'Chirag Hegde');
+  await press('Gender');
+  await press('Male');
+  await press('Save');
+  expect(called('PATCH', '/users/me')[0].body).toEqual({
+    fullName: 'Chirag Hegde',
+    phoneNumber: '+919876543210',
+    gender: 'Male',
   });
-  await press('Proceed');
-  expect(alert).toHaveBeenLastCalledWith('Enter an amount', expect.any(String));
+});
 
-  for (const digit of ['9', '9', '9']) {
-    await press(digit);
-  }
-  await press('Proceed');
-  await press('Continue');
-  expect(alert).toHaveBeenLastCalledWith(
-    'Not enough money',
-    expect.any(String),
-  );
+it('adds a saved place and deletes one', async () => {
+  jest.useFakeTimers();
+  await openLoggedIn();
+  await press('Me');
+  await press('Saved places');
+  await press('Add a place');
+  await type('Name', 'Gym');
+  await press('Save place');
+  expect(text()).toContain('Pick an address from the list, or drop the pin.');
+  await type('Address', 'Nagarbhavi');
+  await wait(2000);
+  await press('Nagarbhavi Circle');
+  await press('Save place');
+  expect(called('POST', '/favorites')[0].body).toMatchObject({
+    label: 'Gym',
+    type: 'CUSTOM',
+    icon: 'GYM',
+  });
 
+  await press('Edit Home');
+  await press('Delete this place');
   await press('Delete');
-  await press('Continue');
-  for (const digit of ['1', '2', '3', '4']) {
-    await press(digit);
-  }
-  await press('Pay');
-  await press('Back to Wallet');
-  // 700 after the first test, less the 99 paid here.
-  expect(text()).toContain('Rs 601');
+  expect(state.favorites.map(({label}) => label)).toEqual(['Gym']);
 });
 
-it('opens Status from Profile and keeps exactly one status on', async () => {
-  await press('Profile');
-  expect(text()).toContain('Test Student');
-  await press('Status');
-  const checked = (label: string) =>
-    find(label, 'accessibilityState').props.accessibilityState.checked;
-  expect(checked('Idle')).toBe(true);
-  await press('Driving');
-  expect([checked('Idle'), checked('Sleeping'), checked('Driving')]).toEqual([
-    false,
-    false,
-    true,
-  ]);
+it('stops at six saved places', async () => {
+  await openLoggedIn('riding', backend => {
+    const [home] = backend.favorites;
+    backend.favorites = [1, 2, 3, 4, 5, 6].map(id => ({
+      ...home,
+      favoriteId: `f-${id}`,
+      label: `Place ${id}`,
+    }));
+  });
+  await press('Me');
+  await press('Saved places');
+  await press('Add a place');
+  expect(text()).toContain('6 is the\nlimit');
 });
 
-it('opens About, and marks unfinished items as coming soon', async () => {
-  await press('Profile');
-  await press('Account');
-  expect(alert).toHaveBeenLastCalledWith('Account', expect.any(String));
-  await press('About');
-  expect(text()).toContain('nucleus of our transportation network');
+it('reads the updates', async () => {
+  await openLoggedIn();
+  await press('Updates');
+  expect(text()).toContain('Priya said yes');
+  await press('Mark all read');
+  expect(called('POST', '/notifications/read-all')).toHaveLength(1);
 });
 
-it('adds, edits and deletes an address', async () => {
-  await press('Profile');
-  await press('Addresses Book');
-  await press('Add Addresses');
-  await press('Enter Complete Address');
-  await press('Save and Submit');
-  expect(alert).toHaveBeenLastCalledWith(
-    'Complete the address',
-    expect.any(String),
-  );
-  await press('Other');
-  await type('Flat / House no / Floor / Building*', '12 Lake View');
-  await type('Area / Sector / Locality*', 'Mysuru');
-  await press('Save and Submit');
-  expect(text()).toContain('12 Lake View, Mysuru');
+it('sends a message to the college admin', async () => {
+  await openLoggedIn();
+  await press('Me');
+  await press('Help and reports');
+  await type('Your message', 'I lost my umbrella in a car.');
+  await press('Send message');
+  expect(called('POST', '/reports')[0].body).toMatchObject({
+    reason: 'ACCOUNT_HELP',
+    details: 'I lost my umbrella in a car.',
+  });
+});
 
-  await press('Edit or delete Other');
-  await press('Edit');
-  await type('Area / Sector / Locality*', 'Hubli');
-  await press('Save and Submit');
-  expect(text()).toContain('12 Lake View, Hubli');
-
-  await press('Edit or delete Other');
-  await press('Delete');
-  const buttons = alert.mock.calls[alert.mock.calls.length - 1][2];
-  await act(async () => buttons?.[1].onPress?.());
-  expect(text()).not.toContain('12 Lake View');
+it('logs out', async () => {
+  await openLoggedIn();
+  await AsyncStorage.setItem('recentPlaces', '[]');
+  await press('Me');
+  await press('Log out');
+  expect(text()).not.toContain('Saved places');
+  expect(await AsyncStorage.getItem('accessToken')).toBeNull();
+  expect(await AsyncStorage.getItem('recentPlaces')).toBeNull();
 });

@@ -2,3 +2,32 @@
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);
+
+// These draw with native code that is not there in tests.
+jest.mock('react-native-maps', () => {
+  const {View} = require('react-native');
+  return {
+    __esModule: true,
+    default: View,
+    Marker: View,
+    Polyline: View,
+    PROVIDER_GOOGLE: 'google',
+  };
+});
+jest.mock('react-native-camera-kit', () => ({
+  Camera: require('react-native').View,
+}));
+jest.mock('@react-native-community/geolocation', () => ({
+  getCurrentPosition: jest.fn(),
+  watchPosition: jest.fn(() => 1),
+  clearWatch: jest.fn(),
+}));
+
+// Tests run as iOS, where these only print a warning.
+const {StatusBar} = require('react-native');
+StatusBar.setTranslucent = () => {};
+StatusBar.setBackgroundColor = () => {};

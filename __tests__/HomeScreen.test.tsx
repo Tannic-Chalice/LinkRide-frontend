@@ -1,85 +1,107 @@
-import React from 'react';
-import {Alert} from 'react-native';
 import {afterEach, beforeEach, expect, it, jest} from '@jest/globals';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
-import renderer, {act} from 'react-test-renderer';
 
-import HomeScreen from '../src/screens/HomeScreen';
+import {
+  closeApp,
+  find,
+  openLoggedIn,
+  press,
+  text,
+  wait,
+} from '../testUtils/app';
+import {booking, called, failures, state} from '../testUtils/backend';
 
-const metrics = {
-  frame: {x: 0, y: 0, width: 375, height: 812},
-  insets: {top: 44, bottom: 0, left: 0, right: 0},
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+afterEach(async () => {
+  await closeApp();
+  jest.useRealTimers();
+});
+
+const ask = async () => {
+  await openLoggedIn();
+  await press('Grab this seat');
+  await press('Ask Priya for a seat');
 };
 
-const navigate = jest.fn();
-const props: any = {navigation: {navigate}};
-
-let tree: renderer.ReactTestRenderer;
-
-const render = () =>
-  act(async () => {
-    tree = renderer.create(
-      <SafeAreaProvider initialMetrics={metrics}>
-        <HomeScreen {...props} />
-      </SafeAreaProvider>,
-    );
+it('shows the next ride and asks for a seat on it', async () => {
+  await openLoggedIn();
+  expect(text()).toContain('Priya Patel');
+  expect(text()).toContain('3 min walk to pickup');
+  expect(text()).toContain('₹42');
+  await press('Grab this seat');
+  expect(text()).toContain('KA 04 BS 1234');
+  await press('Ask Priya for a seat');
+  expect(called('POST', '/rides/ride-1/bookings')[0].body).toMatchObject({
+    seatsRequested: 1,
+    pickupLabel: 'Nagarbhavi Circle',
+    dropLabel: 'RVCE campus',
   });
+  expect(text()).toContain('Asked!');
+});
 
-const press = (label: string) =>
-  act(async () => {
-    tree.root
-      .findAll(n => n.props.accessibilityLabel === label && n.props.onPress)[0]
-      .props.onPress();
+it('moves on by itself when the driver says yes', async () => {
+  await ask();
+  state.bookings[0].status = 'ACCEPTED';
+  await wait(6000);
+  expect(text()).toContain('You’re in.');
+});
+
+it.each([
+  ['REJECTED', 'Not this\ntime'],
+  ['EXPIRED', 'Too late\nfor this one'],
+  ['CANCELLED', 'Ride\ncancelled'],
+])('says so when a request ends as %s', async (status, title) => {
+  await ask();
+  state.bookings[0].status = status;
+  await wait(6000);
+  expect(text()).toContain(title);
+});
+
+it('takes a request back', async () => {
+  await ask();
+  await press('Cancel request');
+  expect(called('POST', '/bookings/b-9/cancel')).toHaveLength(1);
+  expect(text()).toContain('Grab this seat');
+});
+
+it('stays on the ride when asking fails', async () => {
+  await openLoggedIn();
+  failures['POST /rides/ride-1/bookings'] = [409, 'No seats left'];
+  await press('Grab this seat');
+  await press('Ask Priya for a seat');
+  expect(text()).toContain('No seats left');
+  expect(text()).not.toContain('Asked!');
+});
+
+it('searches the other way for rides home', async () => {
+  await openLoggedIn();
+  await press('Home');
+  const searches = called('POST', '/rides/search');
+  expect(searches[searches.length - 1].body).toMatchObject({
+    origin: {name: 'RVCE campus'},
+    destination: {name: 'Nagarbhavi Circle'},
   });
-
-beforeEach(async () => {
-  await AsyncStorage.clear();
 });
 
-afterEach(async () => {
-  await act(async () => tree.unmount());
+it('says when there are no rides', async () => {
+  await openLoggedIn('riding', backend => {
+    backend.matches = [];
+  });
+  expect(text()).toContain('No rides\nyet');
+  expect(find('Pick another time', 'onPress')).toBeTruthy();
 });
 
-it('shows the logged-in user and all six cards', async () => {
-  await AsyncStorage.setItem('user', JSON.stringify({name: 'Sahil Kumar'}));
-  await render();
-
-  const output = JSON.stringify(tree.toJSON());
-  [
-    'Sahil Kumar',
-    'New Trip',
-    'All Trips',
-    'Expenses',
-    'Support',
-    'Jobs',
-    'Ledger',
-  ].forEach(text => expect(output).toContain(text));
-});
-
-it('toggles availability', async () => {
-  await render();
-  const checked = () =>
-    tree.root.findAll(n => n.props.accessibilityRole === 'switch')[0].props
-      .accessibilityState.checked;
-
-  expect(checked()).toBe(true);
-  await press('Available for trips');
-  expect(checked()).toBe(false);
-});
-
-it('responds to cards, tabs and the bell', async () => {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  await render();
-
-  for (const label of ['Support']) {
-    await press(label);
-    expect(alert).toHaveBeenLastCalledWith(label, expect.any(String));
-  }
-});
-
-it('opens the New Trip flow', async () => {
-  await render();
-  await press('New Trip');
-  expect(navigate).toHaveBeenCalledWith('NewTripLocation');
+it('cancels a confirmed seat from Trips, with a reason', async () => {
+  await openLoggedIn('riding', backend => {
+    backend.bookings = [booking('b-1', 'Chirag H', 'ACCEPTED')];
+  });
+  await press('Trips');
+  await press('Cancel');
+  await press('Running late');
+  await press('Yes, cancel it');
+  expect(called('POST', '/bookings/b-1/cancel')[0].body).toEqual({
+    reason: 'Running late',
+  });
+  expect(text()).toContain('Nothing\nbooked');
 });
