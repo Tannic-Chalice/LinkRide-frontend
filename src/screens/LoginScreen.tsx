@@ -10,7 +10,7 @@ import {
   Alert,
 } from 'react-native';
 
-import { loginAPI } from '../services/api';
+import { loginAPI, USE_DUMMY_AUTH } from '../services/api';
 import { saveAuthData } from '../services/storage';
 
 const LoginScreen = ({navigation}: any) => {
@@ -18,7 +18,7 @@ const LoginScreen = ({navigation}: any) => {
   const [password, setPassword] = useState('');
 
   const handleLogin = async () => {
-    if (!email || !password) {
+    if (!USE_DUMMY_AUTH && (!email || !password)) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
