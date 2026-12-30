@@ -22,9 +22,11 @@ import {RootStackParamList} from '../../navigation/types';
 import {
   ADDRESS_LABELS,
   AddressDraft,
+  formatAddress,
   getAddresses,
   saveAddress,
 } from '../../services/addresses';
+import {findPlace, Place} from '../../services/places';
 import {colors, fonts} from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddAddress'>;
@@ -57,17 +59,33 @@ export default function AddAddressScreen({navigation, route}: Props) {
       return;
     }
     let mounted = true;
-    getAddresses().then(addresses => {
-      const saved = addresses.find(({id}) => id === addressId);
-      if (mounted && saved) {
-        const {label, building, area, landmark} = saved;
-        setDraft({label, building, area, landmark});
-      }
-    });
+    getAddresses()
+      .then(addresses => {
+        const saved = addresses.find(({id}) => id === addressId);
+        if (mounted && saved) {
+          const {label, building, area, landmark} = saved;
+          setDraft({label, building, area, landmark});
+        }
+      })
+      .catch(
+        error =>
+          mounted && Alert.alert('Could not load the address', error.message),
+      );
     return () => {
       mounted = false;
     };
   }, [addressId]);
+
+  const save = async (address: AddressDraft, place: Place) => {
+    setSaving(true);
+    try {
+      await saveAddress(address, place, addressId);
+      navigation.goBack();
+    } catch (error: any) {
+      Alert.alert('Could not save the address', error.message);
+      setSaving(false);
+    }
+  };
 
   const handleSave = async () => {
     const building = draft.building.trim();
@@ -79,12 +97,24 @@ export default function AddAddressScreen({navigation, route}: Props) {
       );
       return;
     }
+    const address = {
+      label: draft.label,
+      building,
+      area,
+      landmark: draft.landmark.trim(),
+    };
     setSaving(true);
-    await saveAddress(
-      {label: draft.label, building, area, landmark: draft.landmark.trim()},
-      addressId,
-    );
-    navigation.goBack();
+    try {
+      const place = await findPlace(formatAddress(address));
+      // The match can be rough, and trips use its position, so check it first.
+      Alert.alert('Is this the right place?', place.address, [
+        {text: 'Change', style: 'cancel'},
+        {text: 'Save', onPress: () => save(address, place)},
+      ]);
+    } catch (error: any) {
+      Alert.alert('Could not find the address', error.message);
+    }
+    setSaving(false);
   };
 
   return (

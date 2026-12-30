@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
+import Chip from '../../components/Chip';
 import FormScreen from '../../components/NewTrip/FormScreen';
 import SectionHeading from '../../components/NewTrip/SectionHeading';
 import {DAY_RANGES, RUN_TYPES} from '../../data/newTrip';
@@ -10,11 +11,14 @@ import {colors, fonts} from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NewTripPreferences'>;
 
+const SEATS = [1, 2, 3, 4, 5, 6];
+
 const toggle = (list: string[], item: string) =>
   list.includes(item) ? list.filter(i => i !== item) : [...list, item];
 
 export default function NewTripPreferencesScreen({navigation, route}: Props) {
   // Everything starts selected, as in the design; tapping filters it out.
+  const [seats, setSeats] = useState(1);
   const [runTypes, setRunTypes] = useState(RUN_TYPES);
   const [dayRanges, setDayRanges] = useState(DAY_RANGES);
 
@@ -27,12 +31,27 @@ export default function NewTripPreferencesScreen({navigation, route}: Props) {
       return;
     }
     navigation.navigate('SearchingRiders', {
-      trip: {...route.params, runTypes, dayRanges},
+      trip: {...route.params, seats, runTypes, dayRanges},
     });
   };
 
   return (
     <FormScreen submitLabel="Save/ Update" onSubmit={handleSubmit}>
+      <SectionHeading
+        title="Seats to Offer"
+        description="Choose how many riders you can take, up to your vehicle’s seats."
+      />
+      <View style={styles.seats}>
+        {SEATS.map(count => (
+          <Chip
+            key={count}
+            label={`${count} ${count === 1 ? 'seat' : 'seats'}`}
+            selected={count === seats}
+            onPress={() => setSeats(count)}
+          />
+        ))}
+      </View>
+
       <SectionHeading
         title="Run Type Preferences"
         description="Customize your driving experience by filtering your preferred run types to match your needs."
@@ -79,6 +98,14 @@ export default function NewTripPreferencesScreen({navigation, route}: Props) {
 }
 
 const styles = StyleSheet.create({
+  seats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 20,
+    marginBottom: 23,
+    marginHorizontal: 38,
+  },
   runTypes: {
     flexDirection: 'row',
     flexWrap: 'wrap',

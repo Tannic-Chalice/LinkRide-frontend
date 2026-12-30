@@ -13,8 +13,11 @@ export type RootStackParamList = {
   Signup: undefined;
   Home: undefined;
   NewTripLocation: undefined;
-  NewTripDate: Pick<TripDraft, 'location'>;
-  NewTripPreferences: Pick<TripDraft, 'location' | 'dates'>;
+  NewTripDate: Pick<TripDraft, 'pickup' | 'destination'>;
+  NewTripPreferences: Pick<
+    TripDraft,
+    'pickup' | 'destination' | 'dates' | 'time'
+  >;
   SearchingRiders: {trip: TripDraft};
   Wallet: undefined;
   Transactions: undefined;

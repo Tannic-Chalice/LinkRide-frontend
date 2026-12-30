@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+  BackHandler,
   StatusBar,
   StyleSheet,
   Text,
@@ -15,8 +16,7 @@ import Ring2 from '../../assets/images/NewTrip/ring2.svg';
 import Ring3 from '../../assets/images/NewTrip/ring3.svg';
 import Ring4 from '../../assets/images/NewTrip/ring4.svg';
 import {RootStackParamList} from '../../navigation/types';
-import {RideRequest} from '../../services/jobs';
-import {findRiders} from '../../services/trips';
+import {PostedTrip, postTrip} from '../../services/trips';
 import {colors, fonts} from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SearchingRiders'>;
@@ -33,21 +33,21 @@ export default function SearchingRidersScreen({navigation, route}: Props) {
   const insets = useSafeAreaInsets();
   const {trip} = route.params;
   const [step, setStep] = useState(0);
-  const [riders, setRiders] = useState<RideRequest[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [posted, setPosted] = useState<PostedTrip | null>(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let mounted = true;
-    findRiders(trip)
-      .then(result => mounted && setRiders(result))
-      .catch(() => mounted && setFailed(true));
+    postTrip(trip)
+      .then(result => mounted && setPosted(result))
+      .catch(e => mounted && setError(e.message));
     return () => {
       mounted = false;
     };
   }, [trip]);
 
-  // Play the animation once, then keep looping until the search returns.
-  const finished = step >= STEP_COUNT && (riders !== null || failed);
+  // Play the animation once, then keep looping until the backend replies.
+  const finished = step >= STEP_COUNT && (posted !== null || error !== '');
   useEffect(() => {
     if (finished) {
       return;
@@ -56,26 +56,41 @@ export default function SearchingRidersScreen({navigation, route}: Props) {
     return () => clearInterval(timer);
   }, [finished]);
 
-  const ringCount = finished ? 1 : (step % RINGS.length) + 1;
+  // Going back to the form would let the same trip be posted twice, so Back only
+  // returns there after a failure.
+  useEffect(() => {
+    if (error) {
+      return;
+    }
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        if (posted) {
+          navigation.navigate('Home');
+        }
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [error, navigation, posted]);
 
-  const count = riders?.length ?? 0;
-  // TODO: open Matched Opportunities once its design is available.
-  const next =
-    count > 0
-      ? ({label: 'View Riders', screen: 'Jobs'} as const)
-      : ({label: 'Back to Home', screen: 'Home'} as const);
+  const ringCount = finished ? 1 : (step % RINGS.length) + 1;
 
   let message: {title: string; body: string} | null = null;
   if (finished) {
-    if (failed) {
-      message = {title: 'Search failed', body: 'Please try again later'};
-    } else if (count > 0) {
+    if (error) {
+      message = {title: 'Could not post your trip', body: error};
+    } else if (posted?.searchable) {
       message = {
-        title: `${count} ${count === 1 ? 'rider' : 'riders'} found`,
-        body: 'They need a ride near you',
+        title:
+          posted.rides === 1 ? 'Trip posted' : `${posted.rides} trips posted`,
+        body: 'Riders who ask to join will appear in Jobs',
       };
     } else {
-      message = {title: 'No riders found yet', body: 'Please check back later'};
+      message = {
+        title: 'Trip posted without a route',
+        body: 'No route was found, so riders cannot find it. Cancel it in All Trips and try other places.',
+      };
     }
   } else if (step >= RINGS.length) {
     message = {
@@ -120,10 +135,14 @@ export default function SearchingRidersScreen({navigation, route}: Props) {
       {finished && (
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel={next.label}
+          accessibilityLabel={error ? 'Change trip' : 'Back to Home'}
           style={[styles.home, {bottom: insets.bottom + 76}]}
-          onPress={() => navigation.navigate(next.screen)}>
-          <Text style={styles.homeText}>{next.label}</Text>
+          onPress={() =>
+            error ? navigation.goBack() : navigation.navigate('Home')
+          }>
+          <Text style={styles.homeText}>
+            {error ? 'Change trip' : 'Back to Home'}
+          </Text>
         </TouchableOpacity>
       )}
     </View>
@@ -174,6 +193,7 @@ const styles = StyleSheet.create({
   message: {
     alignItems: 'center',
     marginTop: 68,
+    marginHorizontal: 24,
   },
   messageTitle: {
     fontFamily: fonts.formSemiBold,
@@ -182,6 +202,7 @@ const styles = StyleSheet.create({
     color: colors.waitText,
   },
   messageBody: {
+    textAlign: 'center',
     fontFamily: fonts.formMedium,
     fontSize: 20,
     lineHeight: 24,

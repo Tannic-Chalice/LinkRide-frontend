@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
@@ -10,24 +10,27 @@ import SearchField from '../../components/NewTrip/SearchField';
 import SectionHeading from '../../components/NewTrip/SectionHeading';
 import {STATES} from '../../data/newTrip';
 import {RootStackParamList} from '../../navigation/types';
+import {findPlace, Place} from '../../services/places';
 import {getSavedAddress} from '../../services/trips';
 import {colors, fonts} from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NewTripLocation'>;
 
 export default function NewTripLocationScreen({navigation}: Props) {
-  const [savedAddress, setSavedAddress] = useState<string | null>(null);
+  const [savedAddress, setSavedAddress] = useState<Place | null>(null);
   const [useSaved, setUseSaved] = useState(true);
   const [state, setState] = useState('');
   const [city, setCity] = useState('');
+  const [area, setArea] = useState('');
+  const [destination, setDestination] = useState('');
+  const searching = useRef(false);
 
   useEffect(() => {
     let mounted = true;
-    getSavedAddress().then(address => {
-      if (mounted) {
-        setSavedAddress(address);
-      }
-    });
+    // Without a saved address, the pickup can still be typed in.
+    getSavedAddress()
+      .then(address => mounted && setSavedAddress(address))
+      .catch(() => {});
     return () => {
       mounted = false;
     };
@@ -35,28 +38,53 @@ export default function NewTripLocationScreen({navigation}: Props) {
 
   const usingSaved = useSaved && savedAddress !== null;
 
-  const handleSubmit = () => {
-    if (usingSaved) {
-      navigation.navigate('NewTripDate', {location: savedAddress});
-      return;
-    }
-    if (!state.trim() || !city.trim()) {
+  const handleSubmit = async () => {
+    const typed = [area, city, state].map(text => text.trim());
+    if (!usingSaved && typed.includes('')) {
       Alert.alert(
-        'Choose a location',
-        'Select your saved address, or enter both a state and a city.',
+        'Choose a pickup',
+        'Select your saved address, or enter an area, a city and a state.',
       );
       return;
     }
-    navigation.navigate('NewTripDate', {
-      location: `${city.trim()}, ${state.trim()}`,
-    });
+    if (!destination.trim()) {
+      Alert.alert('Choose a destination', 'Enter where you are going.');
+      return;
+    }
+    if (searching.current) {
+      return;
+    }
+    searching.current = true;
+    try {
+      const [pickup, drop] = await Promise.all([
+        usingSaved ? savedAddress : findPlace(typed.join(', ')),
+        findPlace(destination.trim()),
+      ]);
+      // A typed address can match only roughly, so check before using it.
+      Alert.alert(
+        'Are these places right?',
+        `From: ${pickup.address}\n\nTo: ${drop.address}`,
+        [
+          {text: 'Change', style: 'cancel'},
+          {
+            text: 'Continue',
+            onPress: () =>
+              navigation.navigate('NewTripDate', {pickup, destination: drop}),
+          },
+        ],
+      );
+    } catch (error: any) {
+      Alert.alert('Could not find the place', error.message);
+    } finally {
+      searching.current = false;
+    }
   };
 
   return (
     <FormScreen submitLabel="Submit" onSubmit={handleSubmit}>
       <SectionHeading
         title="Find Location to Ride"
-        description="Select preferred location and we’ll show you nearby riders."
+        description="Select where you start from, and we’ll show your trip to nearby riders."
       />
 
       {savedAddress !== null && (
@@ -69,7 +97,7 @@ export default function NewTripLocationScreen({navigation}: Props) {
           onPress={() => setUseSaved(true)}>
           <View style={styles.addressBody}>
             <Text style={styles.addressLabel}>Address</Text>
-            <Text style={styles.addressText}>{savedAddress}</Text>
+            <Text style={styles.addressText}>{savedAddress.address}</Text>
           </View>
           {usingSaved ? (
             <AddressSelectedIcon />
@@ -123,6 +151,30 @@ export default function NewTripLocationScreen({navigation}: Props) {
             setUseSaved(false);
             setCity(text);
           }}
+        />
+        <SearchField
+          label="Pickup Area or Landmark"
+          placeholder="Enter your Pickup Area"
+          value={area}
+          onChangeText={text => {
+            setUseSaved(false);
+            setArea(text);
+          }}
+        />
+      </View>
+
+      <View style={styles.destination}>
+        <SectionHeading
+          title="Where are you going?"
+          description="Enter the place, area and city, so that riders on your way can find you."
+        />
+      </View>
+      <View style={styles.fields}>
+        <SearchField
+          label="Destination"
+          placeholder="Place, Area, City"
+          value={destination}
+          onChangeText={setDestination}
         />
       </View>
     </FormScreen>
@@ -193,6 +245,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.1,
     color: colors.black,
     includeFontPadding: false,
+  },
+  destination: {
+    marginTop: 30,
   },
   fields: {
     marginTop: 23,

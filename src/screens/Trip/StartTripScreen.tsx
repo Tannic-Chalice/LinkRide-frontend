@@ -1,23 +1,72 @@
-import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, {useState} from 'react';
+import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
 import Avatar from '../../components/Avatar';
 import PrimaryButton from '../../components/PrimaryButton';
 import TripMapScreen from '../../components/TripMapScreen';
 import {RootStackParamList} from '../../navigation/types';
+import {acceptRideRequest, startRide} from '../../services/jobs';
 import {colors, fonts} from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'StartTrip'>;
 
 export default function StartTripScreen({navigation, route}: Props) {
   const {request} = route.params;
+  const [busy, setBusy] = useState(false);
   const details = [
     ['Going to', request.destination],
-    ['Call', request.phone],
-    ['Distance', `${request.distanceKm} Km`],
-    ['Travel Time', `${request.minutes} minutes`],
+    ['Call', request.phone ?? 'After you accept'],
+    [
+      'Distance',
+      request.distanceKm === null ? '—' : `${request.distanceKm} Km`,
+    ],
+    [
+      'Travel Time',
+      request.minutes === null ? '—' : `${request.minutes} minutes`,
+    ],
   ];
+
+  const run = async (action: () => Promise<void>, onDone: () => void) => {
+    setBusy(true);
+    try {
+      await action();
+      onDone();
+    } catch (error: any) {
+      Alert.alert('Something went wrong', error.message);
+      setBusy(false);
+    }
+  };
+
+  const openTrip = () =>
+    navigation.replace('TripStarted', {
+      request: {...request, rideStarted: true},
+    });
+
+  let action = {label: 'Open trip', onPress: openTrip};
+  if (request.status === 'PENDING') {
+    action = {
+      label: 'Accept',
+      onPress: () =>
+        run(() => acceptRideRequest(request.id), navigation.goBack),
+    };
+  } else if (!request.rideStarted) {
+    action = {
+      label: 'Start trip',
+      onPress: () =>
+        Alert.alert(
+          'Start the trip?',
+          'This starts it for everyone you accepted. Requests you have not accepted will expire.',
+          [
+            {text: 'Not yet', style: 'cancel'},
+            {
+              text: 'Start',
+              onPress: () => run(() => startRide(request.rideId), openTrip),
+            },
+          ],
+        ),
+    };
+  }
 
   return (
     <TripMapScreen onBack={navigation.goBack}>
@@ -37,15 +86,16 @@ export default function StartTripScreen({navigation, route}: Props) {
       </View>
       <TouchableOpacity
         accessibilityRole="button"
-        accessibilityLabel="Cancel"
+        accessibilityLabel="Back to Jobs"
         style={styles.cancel}
         onPress={navigation.goBack}>
-        <Text style={styles.cancelText}>Cancel</Text>
+        <Text style={styles.cancelText}>Back to Jobs</Text>
       </TouchableOpacity>
       <PrimaryButton
-        label="Confirm"
+        label={action.label}
+        disabled={busy}
         style={styles.confirm}
-        onPress={() => navigation.replace('TripStarted', {request})}
+        onPress={action.onPress}
       />
     </TripMapScreen>
   );

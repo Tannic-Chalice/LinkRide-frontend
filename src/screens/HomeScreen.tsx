@@ -1,5 +1,6 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {ScrollView, StatusBar, StyleSheet, View} from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
 import AllTripsIcon from '../assets/images/HomeScreen/Dashboard/allTrips.svg';
@@ -12,6 +13,7 @@ import DashboardCard from '../components/HomeScreen/DashboardCard';
 import Header, {SHEET_OVERLAP} from '../components/HomeScreen/Header';
 import {openTab, showComingSoon} from '../navigation/openTab';
 import {RootStackParamList} from '../navigation/types';
+import {formatAddress, getAddresses} from '../services/addresses';
 import {getAuthData} from '../services/storage';
 import {colors} from '../theme';
 
@@ -58,6 +60,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 export default function HomeScreen({navigation}: Props) {
   const [user, setUser] = useState<any>(null);
+  const [address, setAddress] = useState('');
   const [online, setOnline] = useState(true);
 
   useEffect(() => {
@@ -71,6 +74,24 @@ export default function HomeScreen({navigation}: Props) {
       mounted = false;
     };
   }, []);
+
+  // Load again on return, in case the home address was just added or changed.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getAddresses()
+        .then(addresses => {
+          const home = addresses.find(({label}) => label === 'Home');
+          if (active) {
+            setAddress(home ? formatAddress(home) : 'Not set');
+          }
+        })
+        .catch(() => active && setAddress('Not available'));
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const openScreen = (title: string) => {
     const screen = SCREENS[title];
@@ -97,7 +118,7 @@ export default function HomeScreen({navigation}: Props) {
           name={user?.name ?? ''}
           driverId={user?.driverId ?? '—'}
           vehicleNumber={user?.vehicleNumber ?? '—'}
-          address={user?.address ?? 'Not set'}
+          address={address}
           online={online}
           onOnlineChange={setOnline}
           onNotificationsPress={() => openScreen('Notifications')}

@@ -31,17 +31,21 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Addresses'>;
 
 export default function AddressesScreen({navigation}: Props) {
   const [addresses, setAddresses] = useState<Address[] | null>(null);
+  const [error, setError] = useState('');
   const [menuFor, setMenuFor] = useState<Address | null>(null);
 
   // Load again on return, so that a new or edited address shows up.
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getAddresses().then(result => {
-        if (active) {
-          setAddresses(result);
-        }
-      });
+      getAddresses()
+        .then(result => {
+          if (active) {
+            setAddresses(result);
+            setError('');
+          }
+        })
+        .catch(e => active && setError(e.message));
       return () => {
         active = false;
       };
@@ -62,8 +66,12 @@ export default function AddressesScreen({navigation}: Props) {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          await deleteAddress(menuFor.id);
-          setAddresses(await getAddresses());
+          try {
+            await deleteAddress(menuFor.id);
+            setAddresses(await getAddresses());
+          } catch (e: any) {
+            Alert.alert('Could not delete the address', e.message);
+          }
         },
       },
     ]);
@@ -128,8 +136,8 @@ export default function AddressesScreen({navigation}: Props) {
             </View>
           </View>
         ))}
-        {addresses?.length === 0 && (
-          <Text style={styles.empty}>No saved addresses yet</Text>
+        {(error !== '' || addresses?.length === 0) && (
+          <Text style={styles.empty}>{error || 'No saved addresses yet'}</Text>
         )}
       </ScrollView>
       <OptionMenu

@@ -1,4 +1,5 @@
-// PLACEHOLDER: addresses kept in memory, reset when the app restarts.
+import {request} from './api';
+import {Place} from './places';
 
 export const ADDRESS_LABELS = ['Home', 'College', 'Other'];
 
@@ -9,45 +10,74 @@ export type AddressDraft = {
   landmark: string;
 };
 
-export type Address = AddressDraft & {id: string};
+export type Address = AddressDraft & {
+  id: string;
+  latitude: number;
+  longitude: number;
+};
 
-let addresses: Address[] = [
-  {
-    id: '1',
-    label: 'Home',
-    building: 'Hebbal BMTC Bus Stop',
-    area: 'Bangalore',
-    landmark: '',
-  },
-  {
-    id: '2',
-    label: 'College',
-    building: 'College Main Gate',
-    area: 'Bangalore',
-    landmark: '',
-  },
-];
-let nextId = 3;
+type Favorite = {
+  favoriteId: string;
+  label: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+};
 
-export const formatAddress = ({building, area, landmark}: AddressDraft) =>
+// The backend allows one HOME and one WORK address, and any number of CUSTOM
+// ones up to its limit of six addresses.
+const KINDS: Record<string, {type: string; icon: string}> = {
+  Home: {type: 'HOME', icon: 'HOME'},
+  College: {type: 'WORK', icon: 'SCHOOL'},
+  Other: {type: 'CUSTOM', icon: 'STAR'},
+};
+
+export const formatAddress = ({
+  building,
+  area,
+  landmark,
+}: Pick<AddressDraft, 'building' | 'area' | 'landmark'>) =>
   [building, area, landmark].filter(Boolean).join(', ');
 
-// TODO(backend): load the user's saved addresses.
-export const getAddresses = async (): Promise<Address[]> => addresses;
+// The backend stores the address as one line, so a saved landmark comes back as
+// part of the area.
+const toAddress = (favorite: Favorite): Address => {
+  const [building, ...rest] = favorite.address.split(', ');
+  return {
+    id: favorite.favoriteId,
+    label: favorite.label,
+    building,
+    area: rest.join(', '),
+    landmark: '',
+    latitude: favorite.latitude,
+    longitude: favorite.longitude,
+  };
+};
 
-// TODO(backend): add the address, or update it when an id is given.
+export const getAddresses = async (): Promise<Address[]> => {
+  // Saved addresses only come with the home data. It requires a position, but
+  // just sends it back, so zeros are fine until the app can read the location.
+  const home = await request<{favorites: Favorite[]}>('/home?lat=0&lng=0');
+  return home.favorites.map(toAddress);
+};
+
+// Adds the address, or updates it when an id is given.
 export const saveAddress = async (
   draft: AddressDraft,
+  {latitude, longitude}: Place,
   id?: string,
 ): Promise<void> => {
-  if (id) {
-    addresses = addresses.map(item => (item.id === id ? {...draft, id} : item));
-  } else {
-    addresses = [...addresses, {...draft, id: String(nextId++)}];
-  }
+  await request(id ? `/favorites/${id}` : '/favorites', {
+    method: id ? 'PUT' : 'POST',
+    body: {
+      ...(KINDS[draft.label] ?? KINDS.Other),
+      label: draft.label,
+      address: formatAddress(draft),
+      latitude,
+      longitude,
+    },
+  });
 };
 
-// TODO(backend): delete the address.
-export const deleteAddress = async (id: string): Promise<void> => {
-  addresses = addresses.filter(item => item.id !== id);
-};
+export const deleteAddress = (id: string) =>
+  request<void>(`/favorites/${id}`, {method: 'DELETE'});

@@ -1,5 +1,13 @@
-import React, {useEffect, useState} from 'react';
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, {useCallback, useState} from 'react';
+import {
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -21,17 +29,25 @@ type CardProps = {
   onDecline: () => void;
 };
 
+const TITLES = {
+  PENDING: 'This student needs a ride',
+  ACCEPTED: 'You accepted this student',
+  CHECKED_IN: 'This student has checked in',
+};
+
 function RequestCard({request, onContact, onDecline}: CardProps) {
   const details = [
     ['Going to', request.destination],
     ['Departure', request.departure],
     ['Pickup', request.pickup],
-    ['Trip Cost', `Rs ${request.tripCost}`],
+    ['Trip Cost', request.tripCost === null ? '—' : `Rs ${request.tripCost}`],
   ];
+
+  const declineLabel = request.status === 'PENDING' ? 'Decline' : 'Cancel';
 
   return (
     <View style={styles.card}>
-      <Text style={styles.cardTitle}>This student needs a ride</Text>
+      <Text style={styles.cardTitle}>{TITLES[request.status]}</Text>
       <View style={styles.body}>
         <View style={styles.person}>
           <View style={styles.avatar}>
@@ -61,13 +77,15 @@ function RequestCard({request, onContact, onDecline}: CardProps) {
           <StandInIcon name="phone" size={16} />
           <Text style={styles.contactText}>Get in Contact</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={`Decline ${request.name}`}
-          hitSlop={10}
-          onPress={onDecline}>
-          <Text style={styles.declineText}>Decline</Text>
-        </TouchableOpacity>
+        {request.status !== 'CHECKED_IN' && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`${declineLabel} ${request.name}`}
+            hitSlop={10}
+            onPress={onDecline}>
+            <Text style={styles.declineText}>{declineLabel}</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -77,26 +95,56 @@ export default function JobsScreen({navigation}: Props) {
   const insets = useSafeAreaInsets();
   const [requests, setRequests] = useState<RideRequest[] | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    getRideRequests().then(result => {
-      if (mounted) {
-        setRequests(result);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const [error, setError] = useState('');
 
-  const decline = (id: string) => {
-    setRequests(current => current?.filter(item => item.id !== id) ?? null);
-    declineRideRequest(id);
+  // Load again on return, because accepting or finishing changes the list.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getRideRequests()
+        .then(result => {
+          if (active) {
+            setRequests(result);
+            setError('');
+          }
+        })
+        .catch(e => active && setError(e.message));
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  const decline = async (request: RideRequest) => {
+    try {
+      await declineRideRequest(request);
+      setRequests(
+        current => current?.filter(item => item.id !== request.id) ?? null,
+      );
+    } catch (e: any) {
+      Alert.alert('Could not update the request', e.message);
+    }
+  };
+
+  const handleDecline = (request: RideRequest) => {
+    if (request.status === 'PENDING') {
+      decline(request);
+      return;
+    }
+    Alert.alert('Cancel this rider?', `${request.name} will lose their seat.`, [
+      {text: 'Keep', style: 'cancel'},
+      {
+        text: 'Cancel rider',
+        style: 'destructive',
+        onPress: () => decline(request),
+      },
+    ]);
   };
 
   return (
     <WhiteScreen title="Jobs" onBack={navigation.goBack}>
-      {requests && (
+      {error !== '' && <Text style={styles.empty}>{error}</Text>}
+      {requests && error === '' && (
         <FlatList
           data={requests}
           keyExtractor={item => item.id}
@@ -106,7 +154,7 @@ export default function JobsScreen({navigation}: Props) {
               onContact={() =>
                 navigation.navigate('StartTrip', {request: item})
               }
-              onDecline={() => decline(item.id)}
+              onDecline={() => handleDecline(item)}
             />
           )}
           contentContainerStyle={[

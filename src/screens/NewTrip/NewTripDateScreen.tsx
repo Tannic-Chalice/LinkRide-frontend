@@ -1,5 +1,12 @@
 import React, {useState} from 'react';
-import {Alert, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
 import Calendar from '../../components/NewTrip/Calendar';
@@ -7,13 +14,17 @@ import FormScreen from '../../components/NewTrip/FormScreen';
 import OrDivider from '../../components/NewTrip/OrDivider';
 import SectionHeading from '../../components/NewTrip/SectionHeading';
 import {RootStackParamList} from '../../navigation/types';
+import {toDeparture} from '../../services/trips';
 import {colors, fonts} from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'NewTripDate'>;
 
+const TIME_PATTERN = /^([01]?\d|2[0-3]):[0-5]\d$/;
+
 export default function NewTripDateScreen({navigation, route}: Props) {
   const [immediate, setImmediate] = useState(false);
   const [days, setDays] = useState<string[]>([]);
+  const [time, setTime] = useState('');
 
   const toggleDay = (day: string) => {
     setImmediate(false);
@@ -29,9 +40,24 @@ export default function NewTripDateScreen({navigation, route}: Props) {
       Alert.alert('Choose a date', 'Pick Immediately or at least one date.');
       return;
     }
+    if (!immediate) {
+      if (!TIME_PATTERN.test(time.trim())) {
+        Alert.alert(
+          'Enter a departure time',
+          'Use the 24-hour clock, such as 08:15 or 16:30.',
+        );
+        return;
+      }
+      // The days are sorted, so only the first can already be over.
+      if (toDeparture(days[0], time.trim()).getTime() <= Date.now()) {
+        Alert.alert('Choose a later time', 'That time has already passed.');
+        return;
+      }
+    }
     navigation.navigate('NewTripPreferences', {
-      location: route.params.location,
+      ...route.params,
       dates: immediate ? 'immediate' : days,
+      time: immediate ? '' : time.trim(),
     });
   };
 
@@ -65,6 +91,24 @@ export default function NewTripDateScreen({navigation, route}: Props) {
       <View style={styles.calendar}>
         <Calendar selected={days} onToggle={toggleDay} />
       </View>
+
+      {!immediate && (
+        <View style={styles.time}>
+          <SectionHeading
+            title="Departure Time"
+            description="Use the 24-hour clock. It applies to every date you pick."
+          />
+          <TextInput
+            accessibilityLabel="Departure time"
+            style={styles.timeInput}
+            placeholder="08:15"
+            placeholderTextColor={colors.placeholder}
+            value={time}
+            onChangeText={setTime}
+            maxLength={5}
+          />
+        </View>
+      )}
     </FormScreen>
   );
 }
@@ -96,5 +140,21 @@ const styles = StyleSheet.create({
   },
   calendar: {
     marginTop: 26,
+  },
+  time: {
+    marginTop: 30,
+  },
+  timeInput: {
+    height: 40,
+    marginTop: 14,
+    marginHorizontal: 40,
+    padding: 0,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 10,
+    textAlign: 'center',
+    fontFamily: fonts.formSemiBold,
+    fontSize: 16,
+    color: colors.black,
   },
 });
