@@ -4,6 +4,7 @@ import {Animated, StyleSheet, View} from 'react-native';
 import {ApiError} from '../services/api';
 import Avatar from './Avatar';
 import {Button, Link} from './Button';
+import {Pop, Rise} from './Enter';
 import Icon, {IconName} from './Icon';
 import Screen from './Screen';
 import {Title, Txt} from './Text';
@@ -93,22 +94,32 @@ const Message = ({
         </>
       }>
       <View style={[styles.body, back ? styles.withBack : styles.alone]}>
-        {person ? (
-          <Avatar name={person} size={120} />
-        ) : (
-          icon && (
-            <View style={[styles.circle, {backgroundColor: circle}]}>
-              <Icon name={icon} color={iconColor} />
-            </View>
-          )
+        {(person || icon) && (
+          <Pop>
+            {person ? (
+              <Avatar name={person} size={120} />
+            ) : (
+              <View style={[styles.circle, {backgroundColor: circle}]}>
+                <Icon name={icon!} color={iconColor} />
+              </View>
+            )}
+          </Pop>
         )}
-        <Title size={titleSize} color={titleColor} center style={styles.title}>
-          {title}
-        </Title>
+        <Rise delay={380}>
+          <Title
+            size={titleSize}
+            color={titleColor}
+            center
+            style={styles.title}>
+            {title}
+          </Title>
+        </Rise>
         {!!body && (
-          <Txt size={15} color={text} center style={styles.text}>
-            {body}
-          </Txt>
+          <Rise delay={480}>
+            <Txt size={15} color={text} center style={styles.text}>
+              {body}
+            </Txt>
+          </Rise>
         )}
         {children}
       </View>
