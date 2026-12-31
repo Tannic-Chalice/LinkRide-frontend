@@ -97,7 +97,7 @@ const RidesHome = ({
     return <Problem error={error} onRetry={retry} />;
   }
   if (!data) {
-    return <Loading title={'Finding\nseats'} />;
+    return <Loading />;
   }
 
   const color = goingHome ? colors.orange : colors.blue;

@@ -1,3 +1,4 @@
+import {Animated} from 'react-native';
 import {afterEach, beforeEach, expect, it, jest} from '@jest/globals';
 
 import {
@@ -8,10 +9,18 @@ import {
   text,
   wait,
 } from '../testUtils/app';
+import {TICKET_MS} from '../src/ui/Ticket';
 import {booking, called, failures, state} from '../testUtils/backend';
 
 beforeEach(() => {
   jest.useFakeTimers();
+  // There is no native driver here, so the ticket would be drawn frame by frame
+  // on the fake clock. Its own timer still moves the screen on.
+  jest.spyOn(Animated, 'timing').mockReturnValue({
+    start: () => {},
+    stop: () => {},
+    reset: () => {},
+  });
 });
 afterEach(async () => {
   await closeApp();
@@ -44,6 +53,19 @@ it('moves on by itself when the driver says yes', async () => {
   await ask();
   state.bookings[0].status = 'ACCEPTED';
   await wait(6000);
+  // The ticket prints with the booking on it, then the screen follows.
+  expect(text()).toContain('BOARDING PASS');
+  expect(text()).toContain('Nagarbhavi Circle');
+  expect(text()).toContain('RVCE campus');
+  await press('Skip the ticket');
+  expect(text()).toContain('You’re in.');
+});
+
+it('shows the confirmed seat once the ticket has printed', async () => {
+  await ask();
+  state.bookings[0].status = 'ACCEPTED';
+  await wait(6000);
+  await wait(TICKET_MS);
   expect(text()).toContain('You’re in.');
 });
 

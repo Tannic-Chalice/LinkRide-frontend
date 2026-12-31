@@ -5,6 +5,7 @@ import {ApiError} from '../services/api';
 import Avatar from './Avatar';
 import {Button, Link} from './Button';
 import Icon, {IconName} from './Icon';
+import Loader from './Loader';
 import Screen from './Screen';
 import {Title, Txt} from './Text';
 import {colors, textOn} from './theme';
@@ -151,29 +152,14 @@ export const Problem = ({
     />
   );
 
-export const Loading = ({title = 'One\nmoment'}: {title?: string}) => (
-  <Screen color={colors.blue}>
-    <View style={styles.loading}>
-      <View style={styles.dots}>
-        {[colors.lime, colors.pink, colors.orange].map(dot => (
-          <View key={dot} style={[styles.dot, {backgroundColor: dot}]} />
-        ))}
-      </View>
-      <Title color={colors.white} center style={styles.title}>
-        {title}
-      </Title>
-      <View style={styles.skeletons}>
-        {[0.16, 0.13, 0.1].map(opacity => (
-          <View
-            key={opacity}
-            style={[
-              styles.skeleton,
-              {backgroundColor: `rgba(255, 255, 255, ${opacity})`},
-            ]}
-          />
-        ))}
-      </View>
-    </View>
+export const Loading = () => (
+  <Screen color={colors.ink} scroll={false}>
+    <Loader
+      animation="loading"
+      style={StyleSheet.absoluteFill}
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading"
+    />
   </Screen>
 );
 
@@ -191,11 +177,6 @@ const styles = StyleSheet.create({
   title: {marginTop: 48},
   text: {marginTop: 24, maxWidth: 300},
   link: {minHeight: 36},
-  loading: {flex: 1, paddingTop: 230},
-  dots: {flexDirection: 'row', justifyContent: 'center', gap: 12},
-  dot: {width: 32, height: 32, borderRadius: 16},
-  skeletons: {marginTop: 56, gap: 12},
-  skeleton: {height: 76, borderRadius: 28},
 });
 
 export default Message;

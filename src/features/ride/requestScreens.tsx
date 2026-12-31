@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
@@ -8,6 +8,7 @@ import {Button, Link} from '../../ui/Button';
 import Message, {Loading, Problem} from '../../ui/Message';
 import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
+import Ticket from '../../ui/Ticket';
 import {colors} from '../../ui/theme';
 import {useBooking} from '../../ui/useBooking';
 import {useLoad} from '../../ui/useLoad';
@@ -161,11 +162,26 @@ export const SeatConfirmedScreen = ({
 }: ScreenProps<'SeatConfirmed'>) => {
   const {bookingId} = route.params;
   const {data, error, retry} = useLoad(() => getBooking(bookingId));
+  // The ticket prints first.
+  const [printed, setPrinted] = useState(false);
   if (error) {
     return <Problem error={error} onRetry={retry} />;
   }
   if (!data) {
     return <Loading />;
+  }
+  if (!printed) {
+    return (
+      <Screen color={colors.orange} scroll={false}>
+        <Ticket
+          from={pickupName(data)}
+          to={data.dropLabel ?? data.ride.destinationName}
+          time={clock(data.pickupTime)}
+          seats={data.seatsRequested}
+          onDone={() => setPrinted(true)}
+        />
+      </Screen>
+    );
   }
   return (
     <Message

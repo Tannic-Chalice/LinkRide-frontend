@@ -99,6 +99,7 @@ import {
 } from '../services/api';
 import {getAuthData} from '../services/storage';
 import {loadMode} from '../state/mode';
+import {hideSplash} from '../ui/Loader';
 import {colors} from '../ui/theme';
 import {Routes} from './routes';
 
@@ -136,11 +137,14 @@ const AppNavigator = () => {
   }, []);
 
   if (!initialState) {
-    return <View style={{flex: 1, backgroundColor: colors.blue}} />;
+    return <View style={{flex: 1, backgroundColor: colors.ink}} />;
   }
   const tab = {animation: 'none'} as const;
   return (
-    <NavigationContainer ref={navigationRef} initialState={initialState}>
+    <NavigationContainer
+      ref={navigationRef}
+      initialState={initialState}
+      onReady={hideSplash}>
       <Stack.Navigator
         screenOptions={{headerShown: false, animation: 'slide_from_right'}}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />

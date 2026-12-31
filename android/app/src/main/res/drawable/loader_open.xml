@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/make-loaders.js. Change that, not this. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+  <aapt:attr name="android:drawable">
+    <vector android:width="390dp" android:height="844dp"
+        android:viewportWidth="390" android:viewportHeight="844">
+        <path android:fillColor="#14120F" android:pathData="M0,0h390v844h-390Z" />
+        <path android:name="n1" android:strokeColor="#D6FF3D" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathStart="0" android:trimPathEnd="0" android:strokeAlpha="0" android:pathData="M-30 640 C 90 640 60 470 170 480 S 330 620 320 500 S 60 420 90 320 S 250 250 195 360" />
+        <group android:name="n2" android:translateX="-30" android:translateY="640" android:scaleX="1" android:scaleY="1">
+          <path android:fillColor="#D6FF3D" android:pathData="M15,0A15,15 0 1 1 -15,0A15,15 0 1 1 15,0Z" />
+        </group>
+        <path android:name="n4" android:strokeColor="#D6FF3D" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathStart="0" android:trimPathEnd="0" android:strokeAlpha="0" android:pathData="M195 400 C 150 330 70 340 70 400 S 150 470 195 400 S 320 330 320 400 S 240 470 195 400" />
+        <group android:name="n5" android:scaleX="0" android:scaleY="0" android:translateX="122" android:translateY="400">
+          <path android:fillColor="#FF86C8" android:strokeColor="#14120F" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M24,0A24,24 0 1 1 -24,0A24,24 0 1 1 24,0Z" />
+          <group android:translateX="-7.68" android:translateY="-2.88" android:scaleX="1" android:scaleY="1">
+            <path android:fillColor="#14120F" android:pathData="M2.6,0A2.6,2.6 0 1 1 -2.6,0A2.6,2.6 0 1 1 2.6,0Z" />
+          </group>
+          <group android:translateX="7.68" android:translateY="-2.88" android:scaleX="1" android:scaleY="1">
+            <path android:fillColor="#14120F" android:pathData="M2.6,0A2.6,2.6 0 1 1 -2.6,0A2.6,2.6 0 1 1 2.6,0Z" />
+          </group>
+          <path android:strokeColor="#14120F" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-9.120000000000001,6Q0,14.879999999999999 9.120000000000001,6" />
+        </group>
+        <group android:name="n12" android:scaleX="0" android:scaleY="0" android:translateX="268" android:translateY="400">
+          <path android:fillColor="#FF5B22" android:strokeColor="#14120F" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M24,0A24,24 0 1 1 -24,0A24,24 0 1 1 24,0Z" />
+          <group android:translateX="-7.68" android:translateY="-2.88" android:scaleX="1" android:scaleY="1">
+            <path android:fillColor="#14120F" android:pathData="M2.6,0A2.6,2.6 0 1 1 -2.6,0A2.6,2.6 0 1 1 2.6,0Z" />
+          </group>
+          <group android:translateX="7.68" android:translateY="-2.88" android:scaleX="1" android:scaleY="1">
+            <path android:fillColor="#14120F" android:pathData="M2.6,0A2.6,2.6 0 1 1 -2.6,0A2.6,2.6 0 1 1 2.6,0Z" />
+          </group>
+          <path android:strokeColor="#14120F" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-9.120000000000001,6Q0,14.879999999999999 9.120000000000001,6" />
+        </group>
+        <group android:name="n19" android:translateY="24">
+          <path android:name="n20" android:fillColor="#F5F3EE" android:fillAlpha="0" android:pathData="M96.38 550L88.01 550L88.01 515.68L96.38 515.68L96.38 550ZM110.37 550L89.52 550L89.52 542.98L110.37 542.98L110.37 550ZM122.49 550L114.11 550L114.11 522.54L122.49 522.54L122.49 550ZM118.33 518.70L118.33 518.70Q115.93 518.70 114.66 517.68Q113.39 516.67 113.39 514.80L113.39 514.80Q113.39 512.82 114.66 511.81Q115.93 510.79 118.33 510.79L118.33 510.79Q120.77 510.79 122.04 511.81Q123.32 512.82 123.32 514.74L123.32 514.74Q123.32 516.67 122.04 517.68Q120.77 518.70 118.33 518.70ZM137.36 550L128.99 550L128.99 533.46L128.99 522.54L135.75 522.54L135.85 530.60L136.89 530.60Q137.57 527.69 138.81 525.72Q140.06 523.74 141.99 522.78Q143.91 521.82 146.51 521.82L146.51 521.82Q151.35 521.82 153.87 525.20Q156.39 528.58 156.39 535.96L156.39 535.96L156.39 550L147.97 550L147.97 536.90Q147.97 532.63 146.74 530.68Q145.52 528.73 143.13 528.73L143.13 528.73Q141.15 528.73 139.88 529.93Q138.61 531.12 137.98 533.10Q137.36 535.08 137.36 537.52L137.36 537.52L137.36 550ZM170.64 550L162.42 550L162.42 512.51L170.64 512.51L170.64 533.20Q172.15 532.11 173.47 530.86Q174.80 529.62 175.92 528.26Q177.03 526.91 177.94 525.48Q178.85 524.05 179.53 522.54L179.53 522.54L189.10 522.54Q188.42 524.57 187.23 526.57Q186.03 528.58 184.31 530.27Q182.60 531.96 180.23 533.15Q177.87 534.35 174.90 534.76L174.90 534.76L174.90 535.70Q178.65 534.97 181.06 535.67Q183.48 536.38 184.94 537.94Q186.39 539.50 187.17 541.58Q187.95 543.66 188.47 545.68L188.47 545.68L189.57 550L180.47 550L179.95 547.40Q179.43 544.85 178.72 543.03Q178.02 541.21 176.72 540.20Q175.42 539.18 172.98 539.18L172.98 539.18L170.64 539.18L170.64 550ZM202.62 550L194.25 550L194.25 515.68L208.86 515.68Q211.72 515.68 214.06 516.12Q216.40 516.56 218.19 517.42Q219.99 518.28 221.23 519.50Q222.48 520.72 223.11 522.31Q223.73 523.90 223.73 525.82L223.73 525.82Q223.73 527.64 223.16 529.10Q222.59 530.55 221.42 531.64Q220.25 532.74 218.48 533.41Q216.71 534.09 214.37 534.40L214.37 534.40L214.37 535.18Q217.33 535.49 218.97 536.51Q220.61 537.52 221.49 539.18Q222.38 540.85 223.05 543.19L223.05 543.19L225.03 550L215.72 550L214.21 543.71Q213.75 541.63 212.94 540.48Q212.13 539.34 210.89 538.90Q209.64 538.46 207.77 538.46L207.77 538.46L202.62 538.46L202.62 550ZM202.62 522.02L202.62 532.27L208.29 532.27Q211.46 532.27 213.23 531.02Q214.99 529.77 214.99 527.12L214.99 527.12Q214.99 524.52 213.38 523.27Q211.77 522.02 208.49 522.02L208.49 522.02L202.62 522.02ZM238.03 550L229.66 550L229.66 522.54L238.03 522.54L238.03 550ZM233.87 518.70L233.87 518.70Q231.48 518.70 230.20 517.68Q228.93 516.67 228.93 514.80L228.93 514.80Q228.93 512.82 230.20 511.81Q231.48 510.79 233.87 510.79L233.87 510.79Q236.31 510.79 237.59 511.81Q238.86 512.82 238.86 514.74L238.86 514.74Q238.86 516.67 237.59 517.68Q236.31 518.70 233.87 518.70ZM254.57 550.73L254.57 550.73Q251.13 550.73 248.56 548.99Q245.99 547.24 244.53 543.99Q243.07 540.74 243.07 536.22L243.07 536.22Q243.07 532.06 244.32 528.84Q245.57 525.61 248.04 523.77Q250.51 521.92 254.15 521.92L254.15 521.92Q256.75 521.92 258.54 522.86Q260.34 523.79 261.53 525.66Q262.73 527.54 263.46 530.40L263.46 530.40L264.76 530.40Q264.39 528.63 264.08 527.04Q263.77 525.46 263.59 524.08Q263.41 522.70 263.41 521.66L263.41 521.66L263.41 512.56L271.83 512.56L271.83 536.58L271.83 550L264.97 550L264.86 541.89L263.72 541.89Q263.15 545.01 261.92 546.96Q260.70 548.91 258.86 549.82Q257.01 550.73 254.57 550.73ZM257.58 543.97L257.58 543.97Q259.19 543.97 260.31 543.27Q261.43 542.56 262.11 541.47Q262.78 540.38 263.09 539.13Q263.41 537.88 263.41 536.79L263.41 536.79L263.41 535.70Q263.41 534.71 263.15 533.72Q262.89 532.74 262.39 531.80Q261.90 530.86 261.17 530.14Q260.44 529.41 259.48 528.99Q258.52 528.58 257.37 528.58L257.37 528.58Q255.66 528.58 254.44 529.51Q253.21 530.45 252.56 532.16Q251.91 533.88 251.91 536.22L251.91 536.22Q251.91 538.56 252.59 540.30Q253.27 542.04 254.57 543.01Q255.87 543.97 257.58 543.97ZM291.33 550.73L291.33 550.73Q287.90 550.73 285.19 549.82Q282.49 548.91 280.59 547.14Q278.69 545.37 277.71 542.77Q276.72 540.17 276.72 536.79L276.72 536.79Q276.72 533.52 277.68 530.76Q278.64 528.00 280.44 526.00Q282.23 524 284.86 522.91Q287.48 521.82 290.76 521.82L290.76 521.82Q294.09 521.82 296.61 522.88Q299.13 523.95 300.77 526.03Q302.41 528.11 303.19 531.10Q303.97 534.09 303.71 537.94L303.71 537.94L282.23 538.09L282.23 533.72L298.92 533.57L295.96 535.60Q296.32 533.00 295.65 531.36Q294.97 529.72 293.67 528.97Q292.37 528.21 290.86 528.21L290.86 528.21Q289.04 528.21 287.66 529.20Q286.29 530.19 285.51 532.06Q284.73 533.93 284.73 536.64L284.73 536.64Q284.73 540.90 286.57 542.82Q288.42 544.75 291.28 544.75L291.28 544.75Q292.68 544.75 293.62 544.36Q294.55 543.97 295.15 543.37Q295.75 542.77 296.09 542.04Q296.43 541.32 296.63 540.64L296.63 540.64L303.91 542.20Q303.50 544.12 302.59 545.68Q301.68 547.24 300.14 548.39Q298.61 549.53 296.45 550.13Q294.29 550.73 291.33 550.73Z" />
+          <path android:name="n21" android:fillColor="#B9B5AC" android:fillAlpha="0" android:pathData="M111.34 589.36L111.34 589.36L111.73 588.07L111.88 588.11Q112.34 588.22 112.71 588.17Q113.09 588.12 113.39 587.80Q113.69 587.49 113.91 586.82L113.91 586.82L114.18 586.05L110.63 576.72L112.27 576.72L114.24 582.22Q114.56 583.09 114.77 583.93Q114.99 584.78 115.23 585.58L115.23 585.58L114.68 585.58Q114.92 584.78 115.14 583.93Q115.36 583.08 115.67 582.22L115.67 582.22L117.66 576.72L119.29 576.72L115.21 587.39Q114.93 588.13 114.54 588.60Q114.14 589.08 113.62 589.31Q113.10 589.54 112.44 589.54L112.44 589.54Q112.04 589.54 111.75 589.48Q111.46 589.42 111.34 589.36ZM124.83 586.20L124.83 586.20Q123.56 586.20 122.61 585.60Q121.66 585.00 121.13 583.92Q120.60 582.85 120.60 581.42L120.60 581.42Q120.60 579.97 121.13 578.88Q121.66 577.80 122.61 577.20Q123.56 576.60 124.83 576.60L124.83 576.60Q126.10 576.60 127.05 577.20Q128.00 577.80 128.54 578.88Q129.07 579.97 129.07 581.42L129.07 581.42Q129.07 582.85 128.54 583.92Q128.00 585.00 127.05 585.60Q126.10 586.20 124.83 586.20ZM124.83 584.86L124.83 584.86Q125.76 584.86 126.37 584.38Q126.98 583.90 127.27 583.12Q127.56 582.33 127.56 581.42L127.56 581.42Q127.56 580.50 127.27 579.70Q126.98 578.91 126.37 578.43Q125.76 577.94 124.83 577.94L124.83 577.94Q123.90 577.94 123.30 578.43Q122.70 578.91 122.41 579.70Q122.12 580.49 122.12 581.42L122.12 581.42Q122.12 582.33 122.41 583.12Q122.70 583.90 123.30 584.38Q123.90 584.86 124.83 584.86ZM134.39 586.12L134.39 586.12Q133.45 586.12 132.74 585.73Q132.03 585.34 131.64 584.56Q131.24 583.78 131.24 582.61L131.24 582.61L131.24 576.72L132.74 576.72L132.74 582.49Q132.74 583.56 133.30 584.17Q133.86 584.77 134.84 584.77L134.84 584.77Q135.50 584.77 136.03 584.48Q136.55 584.19 136.86 583.63Q137.17 583.07 137.17 582.28L137.17 582.28L137.17 576.72L138.67 576.72L138.67 586L137.23 586L137.23 583.75L137.43 583.75Q136.99 585.05 136.20 585.58Q135.41 586.12 134.39 586.12ZM142.79 586L141.29 586L141.29 576.72L142.74 576.72L142.74 578.15L142.84 578.15Q143.10 577.44 143.76 577.01Q144.42 576.59 145.25 576.59L145.25 576.59Q145.41 576.59 145.64 576.60Q145.87 576.60 146.00 576.61L146.00 576.61L146.00 578.11Q145.93 578.10 145.67 578.06Q145.40 578.03 145.10 578.03L145.10 578.03Q144.44 578.03 143.91 578.31Q143.39 578.59 143.09 579.07Q142.79 579.56 142.79 580.19L142.79 580.19L142.79 586ZM156.25 586.20L156.25 586.20Q154.99 586.20 154.04 585.60Q153.09 585.00 152.56 583.92Q152.03 582.85 152.03 581.42L152.03 581.42Q152.03 579.97 152.56 578.88Q153.09 577.80 154.04 577.20Q154.99 576.60 156.25 576.60L156.25 576.60Q156.92 576.60 157.52 576.78Q158.12 576.95 158.61 577.28Q159.11 577.61 159.46 578.09Q159.82 578.56 160.01 579.17L160.01 579.17L158.58 579.58Q158.48 579.22 158.27 578.92Q158.06 578.62 157.77 578.40Q157.47 578.18 157.09 578.06Q156.71 577.94 156.25 577.94L156.25 577.94Q155.32 577.94 154.72 578.43Q154.13 578.91 153.84 579.70Q153.55 580.49 153.55 581.42L153.55 581.42Q153.55 582.33 153.84 583.12Q154.13 583.90 154.72 584.38Q155.32 584.86 156.25 584.86L156.25 584.86Q156.72 584.86 157.11 584.74Q157.50 584.61 157.80 584.39Q158.10 584.16 158.31 583.84Q158.52 583.53 158.62 583.15L158.62 583.15L160.05 583.56Q159.86 584.18 159.50 584.67Q159.14 585.15 158.64 585.50Q158.14 585.84 157.54 586.02Q156.93 586.20 156.25 586.20ZM165.96 586.20L165.96 586.20Q164.70 586.20 163.75 585.60Q162.80 585.00 162.27 583.92Q161.74 582.85 161.74 581.42L161.74 581.42Q161.74 579.97 162.27 578.88Q162.80 577.80 163.75 577.20Q164.70 576.60 165.96 576.60L165.96 576.60Q167.23 576.60 168.19 577.20Q169.14 577.80 169.67 578.88Q170.21 579.97 170.21 581.42L170.21 581.42Q170.21 582.85 169.67 583.92Q169.14 585.00 168.19 585.60Q167.23 586.20 165.96 586.20ZM165.96 584.86L165.96 584.86Q166.90 584.86 167.51 584.38Q168.11 583.90 168.40 583.12Q168.69 582.33 168.69 581.42L168.69 581.42Q168.69 580.50 168.40 579.70Q168.11 578.91 167.51 578.43Q166.90 577.94 165.96 577.94L165.96 577.94Q165.03 577.94 164.44 578.43Q163.84 578.91 163.55 579.70Q163.26 580.49 163.26 581.42L163.26 581.42Q163.26 582.33 163.55 583.12Q163.84 583.90 164.44 584.38Q165.03 584.86 165.96 584.86ZM172.38 573.63L173.87 573.63L173.87 586L172.38 586L172.38 573.63ZM176.50 573.63L177.99 573.63L177.99 586L176.50 586L176.50 573.63ZM184.52 586.20L184.52 586.20Q183.17 586.20 182.20 585.60Q181.22 585.00 180.69 583.93Q180.17 582.86 180.17 581.43L180.17 581.43Q180.17 580.01 180.68 578.92Q181.20 577.83 182.14 577.22Q183.08 576.60 184.34 576.60L184.34 576.60Q185.08 576.60 185.80 576.85Q186.52 577.09 187.10 577.64Q187.69 578.18 188.04 579.07Q188.38 579.96 188.38 581.24L188.38 581.24L188.38 581.87L181.18 581.87L181.18 580.60L187.58 580.60L186.88 581.07Q186.88 580.16 186.60 579.45Q186.31 578.74 185.74 578.33Q185.18 577.93 184.34 577.93L184.34 577.93Q183.50 577.93 182.91 578.34Q182.31 578.75 181.99 579.41Q181.68 580.07 181.68 580.83L181.68 580.83L181.68 581.67Q181.68 582.70 182.03 583.41Q182.39 584.13 183.03 584.50Q183.68 584.87 184.52 584.87L184.52 584.87Q185.07 584.87 185.52 584.71Q185.97 584.56 186.29 584.24Q186.62 583.92 186.79 583.44L186.79 583.44L188.23 583.84Q188.02 584.54 187.50 585.07Q186.99 585.60 186.23 585.90Q185.47 586.20 184.52 586.20ZM194.29 589.67L194.29 589.67Q193.26 589.67 192.51 589.41Q191.75 589.15 191.26 588.71Q190.76 588.28 190.47 587.78L190.47 587.78L191.68 587.00Q191.88 587.26 192.17 587.59Q192.47 587.91 192.97 588.14Q193.47 588.37 194.29 588.37L194.29 588.37Q195.40 588.37 196.12 587.83Q196.83 587.30 196.83 586.16L196.83 586.16L196.83 584.30L196.69 584.30Q196.54 584.56 196.25 584.93Q195.96 585.29 195.43 585.57Q194.89 585.85 194.00 585.85L194.00 585.85Q192.88 585.85 192.00 585.32Q191.11 584.80 190.59 583.78Q190.08 582.77 190.08 581.32L190.08 581.32Q190.08 579.88 190.58 578.82Q191.09 577.77 191.98 577.18Q192.88 576.60 194.03 576.60L194.03 576.60Q194.93 576.60 195.46 576.90Q196.00 577.19 196.29 577.57Q196.58 577.96 196.73 578.21L196.73 578.21L196.88 578.21L196.88 576.72L198.33 576.72L198.33 586.24Q198.33 587.44 197.79 588.20Q197.25 588.96 196.33 589.31Q195.42 589.67 194.29 589.67ZM194.24 584.52L194.24 584.52Q195.09 584.52 195.67 584.14Q196.25 583.75 196.55 583.02Q196.85 582.30 196.85 581.29L196.85 581.29Q196.85 580.30 196.56 579.55Q196.26 578.79 195.68 578.37Q195.10 577.94 194.24 577.94L194.24 577.94Q193.36 577.94 192.78 578.39Q192.19 578.84 191.89 579.60Q191.60 580.36 191.60 581.29L191.60 581.29Q191.60 582.24 191.90 582.97Q192.19 583.70 192.78 584.11Q193.37 584.52 194.24 584.52ZM204.85 586.20L204.85 586.20Q203.51 586.20 202.53 585.60Q201.56 585.00 201.03 583.93Q200.50 582.86 200.50 581.43L200.50 581.43Q200.50 580.01 201.02 578.92Q201.53 577.83 202.47 577.22Q203.42 576.60 204.68 576.60L204.68 576.60Q205.42 576.60 206.14 576.85Q206.85 577.09 207.44 577.64Q208.02 578.18 208.37 579.07Q208.72 579.96 208.72 581.24L208.72 581.24L208.72 581.87L201.52 581.87L201.52 580.60L207.92 580.60L207.22 581.07Q207.22 580.16 206.93 579.45Q206.65 578.74 206.08 578.33Q205.52 577.93 204.68 577.93L204.68 577.93Q203.84 577.93 203.24 578.34Q202.65 578.75 202.33 579.41Q202.01 580.07 202.01 580.83L202.01 580.83L202.01 581.67Q202.01 582.70 202.37 583.41Q202.73 584.13 203.37 584.50Q204.01 584.87 204.86 584.87L204.86 584.87Q205.41 584.87 205.86 584.71Q206.31 584.56 206.63 584.24Q206.95 583.92 207.13 583.44L207.13 583.44L208.57 583.84Q208.36 584.54 207.84 585.07Q207.33 585.60 206.57 585.90Q205.81 586.20 204.85 586.20ZM211.76 588.98L210.61 588.98L211.34 584.27L213.05 584.27L211.76 588.98ZM224.32 586.20L224.32 586.20Q223.06 586.20 222.11 585.60Q221.16 585.00 220.62 583.92Q220.09 582.85 220.09 581.42L220.09 581.42Q220.09 579.97 220.62 578.88Q221.16 577.80 222.11 577.20Q223.06 576.60 224.32 576.60L224.32 576.60Q225.59 576.60 226.54 577.20Q227.50 577.80 228.03 578.88Q228.56 579.97 228.56 581.42L228.56 581.42Q228.56 582.85 228.03 583.92Q227.50 585.00 226.54 585.60Q225.59 586.20 224.32 586.20ZM224.32 584.86L224.32 584.86Q225.26 584.86 225.86 584.38Q226.47 583.90 226.76 583.12Q227.05 582.33 227.05 581.42L227.05 581.42Q227.05 580.50 226.76 579.70Q226.47 578.91 225.86 578.43Q225.26 577.94 224.32 577.94L224.32 577.94Q223.39 577.94 222.79 578.43Q222.19 578.91 221.90 579.70Q221.61 580.49 221.61 581.42L221.61 581.42Q221.61 582.33 221.90 583.12Q222.19 583.90 222.79 584.38Q223.39 584.86 224.32 584.86ZM232.23 580.44L232.23 580.44L232.23 586L230.73 586L230.73 576.72L232.17 576.72L232.18 578.97L231.97 578.97Q232.40 577.68 233.18 577.14Q233.96 576.60 235.02 576.60L235.02 576.60Q235.96 576.60 236.66 576.99Q237.37 577.38 237.76 578.15Q238.16 578.93 238.16 580.11L238.16 580.11L238.16 586L236.66 586L236.66 580.23Q236.66 579.16 236.10 578.55Q235.54 577.95 234.57 577.95L234.57 577.95Q233.91 577.95 233.37 578.24Q232.84 578.53 232.54 579.09Q232.23 579.64 232.23 580.44ZM244.68 586.20L244.68 586.20Q243.34 586.20 242.36 585.60Q241.38 585.00 240.86 583.93Q240.33 582.86 240.33 581.43L240.33 581.43Q240.33 580.01 240.85 578.92Q241.36 577.83 242.30 577.22Q243.24 576.60 244.51 576.60L244.51 576.60Q245.24 576.60 245.96 576.85Q246.68 577.09 247.27 577.64Q247.85 578.18 248.20 579.07Q248.55 579.96 248.55 581.24L248.55 581.24L248.55 581.87L241.34 581.87L241.34 580.60L247.74 580.60L247.05 581.07Q247.05 580.16 246.76 579.45Q246.47 578.74 245.91 578.33Q245.34 577.93 244.51 577.93L244.51 577.93Q243.67 577.93 243.07 578.34Q242.47 578.75 242.16 579.41Q241.84 580.07 241.84 580.83L241.84 580.83L241.84 581.67Q241.84 582.70 242.20 583.41Q242.56 584.13 243.20 584.50Q243.84 584.87 244.69 584.87L244.69 584.87Q245.24 584.87 245.68 584.71Q246.13 584.56 246.46 584.24Q246.78 583.92 246.95 583.44L246.95 583.44L248.40 583.84Q248.18 584.54 247.67 585.07Q247.15 585.60 246.39 585.90Q245.63 586.20 244.68 586.20ZM259.25 586.20L259.25 586.20Q257.99 586.20 257.04 585.60Q256.09 585.00 255.55 583.92Q255.02 582.85 255.02 581.42L255.02 581.42Q255.02 579.97 255.55 578.88Q256.09 577.80 257.04 577.20Q257.99 576.60 259.25 576.60L259.25 576.60Q259.92 576.60 260.52 576.78Q261.12 576.95 261.61 577.28Q262.10 577.61 262.46 578.09Q262.82 578.56 263.01 579.17L263.01 579.17L261.57 579.58Q261.47 579.22 261.27 578.92Q261.06 578.62 260.76 578.40Q260.47 578.18 260.09 578.06Q259.70 577.94 259.25 577.94L259.25 577.94Q258.32 577.94 257.72 578.43Q257.12 578.91 256.83 579.70Q256.54 580.49 256.54 581.42L256.54 581.42Q256.54 582.33 256.83 583.12Q257.12 583.90 257.72 584.38Q258.32 584.86 259.25 584.86L259.25 584.86Q259.71 584.86 260.10 584.74Q260.49 584.61 260.80 584.39Q261.10 584.16 261.31 583.84Q261.51 583.53 261.61 583.15L261.61 583.15L263.04 583.56Q262.86 584.18 262.50 584.67Q262.14 585.15 261.64 585.50Q261.14 585.84 260.53 586.02Q259.93 586.20 259.25 586.20ZM267.78 586.22L267.78 586.22Q266.90 586.22 266.18 585.88Q265.47 585.55 265.04 584.91Q264.62 584.27 264.62 583.36L264.62 583.36Q264.62 582.56 264.93 582.07Q265.25 581.57 265.78 581.28Q266.30 580.99 266.94 580.85Q267.58 580.71 268.23 580.63L268.23 580.63Q269.06 580.52 269.58 580.46Q270.11 580.41 270.36 580.26Q270.61 580.12 270.61 579.78L270.61 579.78L270.61 579.73Q270.61 579.15 270.40 578.75Q270.18 578.35 269.75 578.13Q269.32 577.92 268.67 577.92L268.67 577.92Q268.01 577.92 267.53 578.12Q267.06 578.33 266.76 578.64Q266.47 578.95 266.32 579.28L266.32 579.28L264.88 578.80Q265.24 577.96 265.85 577.48Q266.45 577.00 267.18 576.80Q267.91 576.60 268.63 576.60L268.63 576.60Q269.09 576.60 269.69 576.72Q270.28 576.83 270.83 577.16Q271.38 577.49 271.74 578.14Q272.11 578.79 272.11 579.88L272.11 579.88L272.11 586L270.64 586L270.64 584.74L270.54 584.74Q270.38 585.06 270.03 585.41Q269.68 585.75 269.13 585.98Q268.57 586.22 267.78 586.22ZM268.04 584.90L268.04 584.90Q268.87 584.90 269.44 584.57Q270.01 584.25 270.31 583.73Q270.61 583.21 270.61 582.65L270.61 582.65L270.61 581.36Q270.52 581.47 270.21 581.55Q269.91 581.64 269.51 581.71Q269.12 581.77 268.75 581.82Q268.38 581.87 268.16 581.89L268.16 581.89Q267.62 581.96 267.15 582.12Q266.69 582.28 266.40 582.59Q266.12 582.90 266.12 583.44L266.12 583.44Q266.12 583.92 266.37 584.24Q266.62 584.56 267.05 584.73Q267.48 584.90 268.04 584.90ZM276.22 586L274.73 586L274.73 576.72L276.17 576.72L276.17 578.15L276.27 578.15Q276.53 577.44 277.19 577.01Q277.85 576.59 278.68 576.59L278.68 576.59Q278.85 576.59 279.07 576.60Q279.30 576.60 279.44 576.61L279.44 576.61L279.44 578.11Q279.37 578.10 279.10 578.06Q278.84 578.03 278.54 578.03L278.54 578.03Q277.88 578.03 277.35 578.31Q276.82 578.59 276.52 579.07Q276.22 579.56 276.22 580.19L276.22 580.19L276.22 586Z" />
+        </group>
+    </vector>
+  </aapt:attr>
+  <target android:name="n1">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="trimPathStart" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.271" android:value="0.002" />
+          <keyframe android:fraction="0.299" android:value="0.02" />
+          <keyframe android:fraction="0.319" android:value="0.052" />
+          <keyframe android:fraction="0.333" android:value="0.086" />
+          <keyframe android:fraction="0.347" android:value="0.132" />
+          <keyframe android:fraction="0.361" android:value="0.192" />
+          <keyframe android:fraction="0.375" android:value="0.268" />
+          <keyframe android:fraction="0.389" android:value="0.362" />
+          <keyframe android:fraction="0.417" android:value="0.597" />
+          <keyframe android:fraction="0.424" android:value="0.65" />
+          <keyframe android:fraction="0.438" android:value="0.742" />
+          <keyframe android:fraction="0.451" android:value="0.816" />
+          <keyframe android:fraction="0.465" android:value="0.875" />
+          <keyframe android:fraction="0.479" android:value="0.919" />
+          <keyframe android:fraction="0.5" android:value="0.964" />
+          <keyframe android:fraction="0.514" android:value="0.982" />
+          <keyframe android:fraction="0.528" android:value="0.993" />
+          <keyframe android:fraction="0.556" android:value="1" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="trimPathEnd" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.056" android:value="0.007" />
+          <keyframe android:fraction="0.09" android:value="0.03" />
+          <keyframe android:fraction="0.118" android:value="0.068" />
+          <keyframe android:fraction="0.146" android:value="0.128" />
+          <keyframe android:fraction="0.167" android:value="0.191" />
+          <keyframe android:fraction="0.181" android:value="0.243" />
+          <keyframe android:fraction="0.194" android:value="0.303" />
+          <keyframe android:fraction="0.215" android:value="0.411" />
+          <keyframe android:fraction="0.236" android:value="0.541" />
+          <keyframe android:fraction="0.25" android:value="0.621" />
+          <keyframe android:fraction="0.264" android:value="0.692" />
+          <keyframe android:fraction="0.285" android:value="0.78" />
+          <keyframe android:fraction="0.306" android:value="0.85" />
+          <keyframe android:fraction="0.326" android:value="0.903" />
+          <keyframe android:fraction="0.347" android:value="0.942" />
+          <keyframe android:fraction="0.368" android:value="0.969" />
+          <keyframe android:fraction="0.389" android:value="0.986" />
+          <keyframe android:fraction="0.438" android:value="1" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.028" android:value="0" />
+          <keyframe android:fraction="0.035" android:value="1" />
+          <keyframe android:fraction="0.542" android:value="1" />
+          <keyframe android:fraction="0.549" android:value="0" />
+          <keyframe android:fraction="1" android:value="0" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+  <target android:name="n2">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="-30" />
+          <keyframe android:fraction="0.007" android:value="-28.211" />
+          <keyframe android:fraction="0.028" android:value="-28.211" />
+          <keyframe android:fraction="0.035" android:value="-26.445" />
+          <keyframe android:fraction="0.042" android:value="-26.445" />
+          <keyframe android:fraction="0.049" android:value="-24.7" />
+          <keyframe android:fraction="0.069" android:value="-14.685" />
+          <keyframe android:fraction="0.076" android:value="-9.957" />
+          <keyframe android:fraction="0.083" android:value="-3.932" />
+          <keyframe android:fraction="0.09" android:value="1.79" />
+          <keyframe android:fraction="0.097" android:value="8.535" />
+          <keyframe android:fraction="0.104" android:value="17.268" />
+          <keyframe android:fraction="0.111" android:value="26.32" />
+          <keyframe android:fraction="0.118" android:value="34.489" />
+          <keyframe android:fraction="0.132" android:value="52.547" />
+          <keyframe android:fraction="0.146" android:value="69.904" />
+          <keyframe android:fraction="0.153" android:value="78.845" />
+          <keyframe android:fraction="0.16" android:value="89.335" />
+          <keyframe android:fraction="0.167" android:value="103.351" />
+          <keyframe android:fraction="0.174" android:value="122.517" />
+          <keyframe android:fraction="0.181" android:value="148.859" />
+          <keyframe android:fraction="0.188" android:value="178.137" />
+          <keyframe android:fraction="0.194" android:value="209.858" />
+          <keyframe android:fraction="0.201" android:value="241.25" />
+          <keyframe android:fraction="0.215" android:value="305.408" />
+          <keyframe android:fraction="0.222" android:value="321.152" />
+          <keyframe android:fraction="0.229" android:value="313.258" />
+          <keyframe android:fraction="0.236" android:value="282.723" />
+          <keyframe android:fraction="0.243" android:value="243.595" />
+          <keyframe android:fraction="0.257" android:value="168.728" />
+          <keyframe android:fraction="0.264" android:value="136.066" />
+          <keyframe android:fraction="0.271" android:value="107.409" />
+          <keyframe android:fraction="0.278" android:value="88.88" />
+          <keyframe android:fraction="0.285" android:value="90.457" />
+          <keyframe android:fraction="0.292" android:value="101.715" />
+          <keyframe android:fraction="0.299" android:value="116.844" />
+          <keyframe android:fraction="0.306" android:value="135.341" />
+          <keyframe android:fraction="0.313" android:value="154.793" />
+          <keyframe android:fraction="0.319" android:value="173.491" />
+          <keyframe android:fraction="0.326" android:value="188.26" />
+          <keyframe android:fraction="0.333" android:value="198.705" />
+          <keyframe android:fraction="0.34" android:value="205.054" />
+          <keyframe android:fraction="0.347" android:value="207.814" />
+          <keyframe android:fraction="0.354" android:value="208.395" />
+          <keyframe android:fraction="0.361" android:value="207.51" />
+          <keyframe android:fraction="0.368" android:value="206.235" />
+          <keyframe android:fraction="0.389" android:value="200.73" />
+          <keyframe android:fraction="0.41" android:value="196.595" />
+          <keyframe android:fraction="0.417" android:value="195.811" />
+          <keyframe android:fraction="0.424" android:value="195.811" />
+          <keyframe android:fraction="0.431" android:value="195" />
+          <keyframe android:fraction="1" android:value="195" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="640" />
+          <keyframe android:fraction="0.049" android:value="639.886" />
+          <keyframe android:fraction="0.069" android:value="638.999" />
+          <keyframe android:fraction="0.076" android:value="638.24" />
+          <keyframe android:fraction="0.083" android:value="636.915" />
+          <keyframe android:fraction="0.09" android:value="635.25" />
+          <keyframe android:fraction="0.097" android:value="632.715" />
+          <keyframe android:fraction="0.104" android:value="628.378" />
+          <keyframe android:fraction="0.111" android:value="622.4" />
+          <keyframe android:fraction="0.118" android:value="615.462" />
+          <keyframe android:fraction="0.125" android:value="605.645" />
+          <keyframe android:fraction="0.132" android:value="593.67" />
+          <keyframe android:fraction="0.139" android:value="579.598" />
+          <keyframe android:fraction="0.146" android:value="563.679" />
+          <keyframe android:fraction="0.153" android:value="546.396" />
+          <keyframe android:fraction="0.16" android:value="527.371" />
+          <keyframe android:fraction="0.167" android:value="507.209" />
+          <keyframe android:fraction="0.174" android:value="490.055" />
+          <keyframe android:fraction="0.181" android:value="480.426" />
+          <keyframe android:fraction="0.188" android:value="480.969" />
+          <keyframe android:fraction="0.194" android:value="489.171" />
+          <keyframe android:fraction="0.201" android:value="504.219" />
+          <keyframe android:fraction="0.208" android:value="525.92" />
+          <keyframe android:fraction="0.215" android:value="548.803" />
+          <keyframe android:fraction="0.222" android:value="518.98" />
+          <keyframe android:fraction="0.229" android:value="474.118" />
+          <keyframe android:fraction="0.236" android:value="439.883" />
+          <keyframe android:fraction="0.243" android:value="419.937" />
+          <keyframe android:fraction="0.25" android:value="407.313" />
+          <keyframe android:fraction="0.264" android:value="385.239" />
+          <keyframe android:fraction="0.271" android:value="370.432" />
+          <keyframe android:fraction="0.278" android:value="346.1" />
+          <keyframe android:fraction="0.285" android:value="318.51" />
+          <keyframe android:fraction="0.292" android:value="293.85" />
+          <keyframe android:fraction="0.299" android:value="275.959" />
+          <keyframe android:fraction="0.306" android:value="264.156" />
+          <keyframe android:fraction="0.313" android:value="259.268" />
+          <keyframe android:fraction="0.319" android:value="260.995" />
+          <keyframe android:fraction="0.326" android:value="267.958" />
+          <keyframe android:fraction="0.333" android:value="278.264" />
+          <keyframe android:fraction="0.34" android:value="290.334" />
+          <keyframe android:fraction="0.347" android:value="301.747" />
+          <keyframe android:fraction="0.361" android:value="322.598" />
+          <keyframe android:fraction="0.368" android:value="329.45" />
+          <keyframe android:fraction="0.375" android:value="336.621" />
+          <keyframe android:fraction="0.382" android:value="342.584" />
+          <keyframe android:fraction="0.389" android:value="347.187" />
+          <keyframe android:fraction="0.41" android:value="356.724" />
+          <keyframe android:fraction="0.417" android:value="358.356" />
+          <keyframe android:fraction="0.424" android:value="358.356" />
+          <keyframe android:fraction="0.431" android:value="360" />
+          <keyframe android:fraction="1" android:value="360" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="1" />
+          <keyframe android:fraction="0.007" android:value="1.089" />
+          <keyframe android:fraction="0.014" android:value="1.16" />
+          <keyframe android:fraction="0.021" android:value="1.197" />
+          <keyframe android:fraction="0.028" android:value="1.192" />
+          <keyframe android:fraction="0.035" android:value="1.147" />
+          <keyframe android:fraction="0.042" android:value="1.072" />
+          <keyframe android:fraction="0.056" android:value="0.894" />
+          <keyframe android:fraction="0.063" android:value="0.829" />
+          <keyframe android:fraction="0.069" android:value="0.801" />
+          <keyframe android:fraction="0.076" android:value="0.814" />
+          <keyframe android:fraction="0.083" android:value="0.866" />
+          <keyframe android:fraction="0.09" android:value="0.947" />
+          <keyframe android:fraction="0.104" android:value="1.122" />
+          <keyframe android:fraction="0.111" android:value="1.18" />
+          <keyframe android:fraction="0.118" android:value="1.2" />
+          <keyframe android:fraction="0.125" android:value="1.178" />
+          <keyframe android:fraction="0.132" android:value="1.119" />
+          <keyframe android:fraction="0.139" android:value="1.035" />
+          <keyframe android:fraction="0.146" android:value="0.943" />
+          <keyframe android:fraction="0.153" android:value="0.864" />
+          <keyframe android:fraction="0.16" android:value="0.813" />
+          <keyframe android:fraction="0.167" android:value="0.801" />
+          <keyframe android:fraction="0.174" android:value="0.831" />
+          <keyframe android:fraction="0.181" android:value="0.897" />
+          <keyframe android:fraction="0.194" android:value="1.075" />
+          <keyframe android:fraction="0.201" android:value="1.15" />
+          <keyframe android:fraction="0.208" android:value="1.193" />
+          <keyframe android:fraction="0.215" android:value="1.196" />
+          <keyframe android:fraction="0.222" android:value="1.158" />
+          <keyframe android:fraction="0.229" android:value="1.086" />
+          <keyframe android:fraction="0.243" android:value="0.908" />
+          <keyframe android:fraction="0.25" android:value="0.838" />
+          <keyframe android:fraction="0.257" android:value="0.803" />
+          <keyframe android:fraction="0.264" android:value="0.809" />
+          <keyframe android:fraction="0.271" android:value="0.855" />
+          <keyframe android:fraction="0.278" android:value="0.932" />
+          <keyframe android:fraction="0.292" android:value="1.109" />
+          <keyframe android:fraction="0.299" android:value="1.172" />
+          <keyframe android:fraction="0.306" android:value="1.2" />
+          <keyframe android:fraction="0.313" android:value="1.185" />
+          <keyframe android:fraction="0.319" android:value="1.131" />
+          <keyframe android:fraction="0.326" android:value="1.05" />
+          <keyframe android:fraction="0.333" android:value="0.959" />
+          <keyframe android:fraction="0.34" android:value="0.876" />
+          <keyframe android:fraction="0.347" android:value="0.819" />
+          <keyframe android:fraction="0.354" android:value="0.8" />
+          <keyframe android:fraction="0.361" android:value="0.823" />
+          <keyframe android:fraction="0.368" android:value="0.884" />
+          <keyframe android:fraction="0.382" android:value="1.06" />
+          <keyframe android:fraction="0.389" android:value="1.139" />
+          <keyframe android:fraction="0.396" android:value="1.188" />
+          <keyframe android:fraction="0.403" android:value="1.199" />
+          <keyframe android:fraction="0.41" android:value="1.167" />
+          <keyframe android:fraction="0.417" android:value="1.1" />
+          <keyframe android:fraction="0.431" android:value="0.922" />
+          <keyframe android:fraction="0.438" android:value="0.848" />
+          <keyframe android:fraction="0.444" android:value="0.806" />
+          <keyframe android:fraction="0.451" android:value="0.805" />
+          <keyframe android:fraction="0.458" android:value="0.844" />
+          <keyframe android:fraction="0.465" android:value="0.917" />
+          <keyframe android:fraction="0.479" android:value="1.095" />
+          <keyframe android:fraction="0.486" android:value="1.164" />
+          <keyframe android:fraction="0.493" android:value="1.198" />
+          <keyframe android:fraction="0.5" android:value="1.19" />
+          <keyframe android:fraction="0.507" android:value="1.143" />
+          <keyframe android:fraction="0.514" android:value="1.065" />
+          <keyframe android:fraction="0.521" android:value="0.974" />
+          <keyframe android:fraction="0.528" android:value="0" />
+          <keyframe android:fraction="1" android:value="0" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="1" />
+          <keyframe android:fraction="0.007" android:value="1.089" />
+          <keyframe android:fraction="0.014" android:value="1.16" />
+          <keyframe android:fraction="0.021" android:value="1.197" />
+          <keyframe android:fraction="0.028" android:value="1.192" />
+          <keyframe android:fraction="0.035" android:value="1.147" />
+          <keyframe android:fraction="0.042" android:value="1.072" />
+          <keyframe android:fraction="0.056" android:value="0.894" />
+          <keyframe android:fraction="0.063" android:value="0.829" />
+          <keyframe android:fraction="0.069" android:value="0.801" />
+          <keyframe android:fraction="0.076" android:value="0.814" />
+          <keyframe android:fraction="0.083" android:value="0.866" />
+          <keyframe android:fraction="0.09" android:value="0.947" />
+          <keyframe android:fraction="0.104" android:value="1.122" />
+          <keyframe android:fraction="0.111" android:value="1.18" />
+          <keyframe android:fraction="0.118" android:value="1.2" />
+          <keyframe android:fraction="0.125" android:value="1.178" />
+          <keyframe android:fraction="0.132" android:value="1.119" />
+          <keyframe android:fraction="0.139" android:value="1.035" />
+          <keyframe android:fraction="0.146" android:value="0.943" />
+          <keyframe android:fraction="0.153" android:value="0.864" />
+          <keyframe android:fraction="0.16" android:value="0.813" />
+          <keyframe android:fraction="0.167" android:value="0.801" />
+          <keyframe android:fraction="0.174" android:value="0.831" />
+          <keyframe android:fraction="0.181" android:value="0.897" />
+          <keyframe android:fraction="0.194" android:value="1.075" />
+          <keyframe android:fraction="0.201" android:value="1.15" />
+          <keyframe android:fraction="0.208" android:value="1.193" />
+          <keyframe android:fraction="0.215" android:value="1.196" />
+          <keyframe android:fraction="0.222" android:value="1.158" />
+          <keyframe android:fraction="0.229" android:value="1.086" />
+          <keyframe android:fraction="0.243" android:value="0.908" />
+          <keyframe android:fraction="0.25" android:value="0.838" />
+          <keyframe android:fraction="0.257" android:value="0.803" />
+          <keyframe android:fraction="0.264" android:value="0.809" />
+          <keyframe android:fraction="0.271" android:value="0.855" />
+          <keyframe android:fraction="0.278" android:value="0.932" />
+          <keyframe android:fraction="0.292" android:value="1.109" />
+          <keyframe android:fraction="0.299" android:value="1.172" />
+          <keyframe android:fraction="0.306" android:value="1.2" />
+          <keyframe android:fraction="0.313" android:value="1.185" />
+          <keyframe android:fraction="0.319" android:value="1.131" />
+          <keyframe android:fraction="0.326" android:value="1.05" />
+          <keyframe android:fraction="0.333" android:value="0.959" />
+          <keyframe android:fraction="0.34" android:value="0.876" />
+          <keyframe android:fraction="0.347" android:value="0.819" />
+          <keyframe android:fraction="0.354" android:value="0.8" />
+          <keyframe android:fraction="0.361" android:value="0.823" />
+          <keyframe android:fraction="0.368" android:value="0.884" />
+          <keyframe android:fraction="0.382" android:value="1.06" />
+          <keyframe android:fraction="0.389" android:value="1.139" />
+          <keyframe android:fraction="0.396" android:value="1.188" />
+          <keyframe android:fraction="0.403" android:value="1.199" />
+          <keyframe android:fraction="0.41" android:value="1.167" />
+          <keyframe android:fraction="0.417" android:value="1.1" />
+          <keyframe android:fraction="0.431" android:value="0.922" />
+          <keyframe android:fraction="0.438" android:value="0.848" />
+          <keyframe android:fraction="0.444" android:value="0.806" />
+          <keyframe android:fraction="0.451" android:value="0.805" />
+          <keyframe android:fraction="0.458" android:value="0.844" />
+          <keyframe android:fraction="0.465" android:value="0.917" />
+          <keyframe android:fraction="0.479" android:value="1.095" />
+          <keyframe android:fraction="0.486" android:value="1.164" />
+          <keyframe android:fraction="0.493" android:value="1.198" />
+          <keyframe android:fraction="0.5" android:value="1.19" />
+          <keyframe android:fraction="0.507" android:value="1.143" />
+          <keyframe android:fraction="0.514" android:value="1.065" />
+          <keyframe android:fraction="0.521" android:value="0.974" />
+          <keyframe android:fraction="0.528" android:value="0" />
+          <keyframe android:fraction="1" android:value="0" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+  <target android:name="n4">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="trimPathEnd" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.5" android:value="0" />
+          <keyframe android:fraction="0.528" android:value="0.005" />
+          <keyframe android:fraction="0.556" android:value="0.024" />
+          <keyframe android:fraction="0.576" android:value="0.054" />
+          <keyframe android:fraction="0.597" android:value="0.1" />
+          <keyframe android:fraction="0.611" android:value="0.143" />
+          <keyframe android:fraction="0.625" android:value="0.196" />
+          <keyframe android:fraction="0.639" android:value="0.261" />
+          <keyframe android:fraction="0.653" android:value="0.34" />
+          <keyframe android:fraction="0.667" android:value="0.432" />
+          <keyframe android:fraction="0.688" android:value="0.588" />
+          <keyframe android:fraction="0.694" android:value="0.635" />
+          <keyframe android:fraction="0.708" android:value="0.717" />
+          <keyframe android:fraction="0.722" android:value="0.786" />
+          <keyframe android:fraction="0.736" android:value="0.842" />
+          <keyframe android:fraction="0.75" android:value="0.888" />
+          <keyframe android:fraction="0.764" android:value="0.924" />
+          <keyframe android:fraction="0.785" android:value="0.962" />
+          <keyframe android:fraction="0.799" android:value="0.979" />
+          <keyframe android:fraction="0.826" android:value="0.996" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.507" android:value="0" />
+          <keyframe android:fraction="0.514" android:value="1" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+  <target android:name="n5">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.833" android:value="0" />
+          <keyframe android:fraction="0.84" android:value="0.083" />
+          <keyframe android:fraction="0.847" android:value="0.296" />
+          <keyframe android:fraction="0.854" android:value="0.479" />
+          <keyframe android:fraction="0.861" android:value="0.633" />
+          <keyframe android:fraction="0.868" android:value="0.761" />
+          <keyframe android:fraction="0.875" android:value="0.865" />
+          <keyframe android:fraction="0.882" android:value="0.946" />
+          <keyframe android:fraction="0.889" android:value="1.008" />
+          <keyframe android:fraction="0.896" android:value="1.052" />
+          <keyframe android:fraction="0.903" android:value="1.08" />
+          <keyframe android:fraction="0.91" android:value="1.096" />
+          <keyframe android:fraction="0.917" android:value="1.1" />
+          <keyframe android:fraction="0.931" android:value="1.084" />
+          <keyframe android:fraction="0.951" android:value="1.032" />
+          <keyframe android:fraction="0.965" android:value="1.005" />
+          <keyframe android:fraction="0.972" android:value="1" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.833" android:value="0" />
+          <keyframe android:fraction="0.84" android:value="0.083" />
+          <keyframe android:fraction="0.847" android:value="0.296" />
+          <keyframe android:fraction="0.854" android:value="0.479" />
+          <keyframe android:fraction="0.861" android:value="0.633" />
+          <keyframe android:fraction="0.868" android:value="0.761" />
+          <keyframe android:fraction="0.875" android:value="0.865" />
+          <keyframe android:fraction="0.882" android:value="0.946" />
+          <keyframe android:fraction="0.889" android:value="1.008" />
+          <keyframe android:fraction="0.896" android:value="1.052" />
+          <keyframe android:fraction="0.903" android:value="1.08" />
+          <keyframe android:fraction="0.91" android:value="1.096" />
+          <keyframe android:fraction="0.917" android:value="1.1" />
+          <keyframe android:fraction="0.931" android:value="1.084" />
+          <keyframe android:fraction="0.951" android:value="1.032" />
+          <keyframe android:fraction="0.965" android:value="1.005" />
+          <keyframe android:fraction="0.972" android:value="1" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+  <target android:name="n12">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.833" android:value="0" />
+          <keyframe android:fraction="0.84" android:value="0.083" />
+          <keyframe android:fraction="0.847" android:value="0.296" />
+          <keyframe android:fraction="0.854" android:value="0.479" />
+          <keyframe android:fraction="0.861" android:value="0.633" />
+          <keyframe android:fraction="0.868" android:value="0.761" />
+          <keyframe android:fraction="0.875" android:value="0.865" />
+          <keyframe android:fraction="0.882" android:value="0.946" />
+          <keyframe android:fraction="0.889" android:value="1.008" />
+          <keyframe android:fraction="0.896" android:value="1.052" />
+          <keyframe android:fraction="0.903" android:value="1.08" />
+          <keyframe android:fraction="0.91" android:value="1.096" />
+          <keyframe android:fraction="0.917" android:value="1.1" />
+          <keyframe android:fraction="0.931" android:value="1.084" />
+          <keyframe android:fraction="0.951" android:value="1.032" />
+          <keyframe android:fraction="0.965" android:value="1.005" />
+          <keyframe android:fraction="0.972" android:value="1" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+        <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.833" android:value="0" />
+          <keyframe android:fraction="0.84" android:value="0.083" />
+          <keyframe android:fraction="0.847" android:value="0.296" />
+          <keyframe android:fraction="0.854" android:value="0.479" />
+          <keyframe android:fraction="0.861" android:value="0.633" />
+          <keyframe android:fraction="0.868" android:value="0.761" />
+          <keyframe android:fraction="0.875" android:value="0.865" />
+          <keyframe android:fraction="0.882" android:value="0.946" />
+          <keyframe android:fraction="0.889" android:value="1.008" />
+          <keyframe android:fraction="0.896" android:value="1.052" />
+          <keyframe android:fraction="0.903" android:value="1.08" />
+          <keyframe android:fraction="0.91" android:value="1.096" />
+          <keyframe android:fraction="0.917" android:value="1.1" />
+          <keyframe android:fraction="0.931" android:value="1.084" />
+          <keyframe android:fraction="0.951" android:value="1.032" />
+          <keyframe android:fraction="0.965" android:value="1.005" />
+          <keyframe android:fraction="0.972" android:value="1" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+  <target android:name="n19">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="24" />
+          <keyframe android:fraction="0.868" android:value="23.999" />
+          <keyframe android:fraction="0.882" android:value="23.806" />
+          <keyframe android:fraction="0.896" android:value="22.845" />
+          <keyframe android:fraction="0.903" android:value="21.88" />
+          <keyframe android:fraction="0.91" android:value="20.489" />
+          <keyframe android:fraction="0.917" android:value="18.592" />
+          <keyframe android:fraction="0.924" android:value="16.113" />
+          <keyframe android:fraction="0.931" android:value="12.972" />
+          <keyframe android:fraction="0.938" android:value="9.497" />
+          <keyframe android:fraction="0.944" android:value="6.67" />
+          <keyframe android:fraction="0.951" android:value="4.469" />
+          <keyframe android:fraction="0.958" android:value="2.814" />
+          <keyframe android:fraction="0.965" android:value="1.629" />
+          <keyframe android:fraction="0.972" android:value="0.834" />
+          <keyframe android:fraction="0.979" android:value="0.352" />
+          <keyframe android:fraction="1" android:value="0" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+  <target android:name="n20">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.861" android:value="0" />
+          <keyframe android:fraction="0.868" android:value="0.024" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+  <target android:name="n21">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="2400" android:interpolator="@android:anim/linear_interpolator">
+        <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+          <keyframe android:fraction="0" android:value="0" />
+          <keyframe android:fraction="0.861" android:value="0" />
+          <keyframe android:fraction="0.868" android:value="0.024" />
+          <keyframe android:fraction="1" android:value="1" />
+        </propertyValuesHolder>
+      </objectAnimator>
+    </aapt:attr>
+  </target>
+</animated-vector>

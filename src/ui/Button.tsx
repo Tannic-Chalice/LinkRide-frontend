@@ -1,14 +1,8 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleProp,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
+import {Pressable, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
 
 import Icon, {IconName} from './Icon';
+import Loader from './Loader';
 import {Txt} from './Text';
 import {colors, textOn} from './theme';
 
@@ -46,7 +40,7 @@ export const Button = ({
       style,
     ]}>
     {busy ? (
-      <ActivityIndicator color={textColor} />
+      <Loader animation="spinner" style={styles.spinner} />
     ) : (
       <Txt
         size={height > 50 ? 18 : 14}
@@ -163,6 +157,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   dim: {opacity: 0.6},
+  spinner: {width: 32, height: 32},
   link: {minHeight: 36, justifyContent: 'center'},
   pill: {
     height: 34,
