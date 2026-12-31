@@ -4,6 +4,7 @@ import {Animated, StyleSheet, View} from 'react-native';
 import {ApiError} from '../services/api';
 import ActionIcon from './actions';
 import Avatar from './Avatar';
+import Burst from './Burst';
 import {Button, Link} from './Button';
 import {Pop, Rise} from './Enter';
 import Icon, {IconName} from './Icon';
@@ -102,19 +103,22 @@ const Message = ({
       }>
       <View style={[styles.body, back ? styles.withBack : styles.alone]}>
         {(person || icon) && (
-          <Pop>
-            {person ? (
-              <Avatar name={person} size={120} />
-            ) : (
-              <View style={[styles.circle, {backgroundColor: circle}]}>
-                {action ? (
-                  <ActionIcon name={icon!} color={iconColor} loop={loop} />
-                ) : (
-                  <Icon name={icon!} color={iconColor} />
-                )}
-              </View>
-            )}
-          </Pop>
+          <View>
+            {action && icon === 'checkBig' && <Burst />}
+            <Pop>
+              {person ? (
+                <Avatar name={person} size={120} />
+              ) : (
+                <View style={[styles.circle, {backgroundColor: circle}]}>
+                  {action ? (
+                    <ActionIcon name={icon!} color={iconColor} loop={loop} />
+                  ) : (
+                    <Icon name={icon!} color={iconColor} />
+                  )}
+                </View>
+              )}
+            </Pop>
+          </View>
         )}
         <Rise delay={380}>
           <Title
