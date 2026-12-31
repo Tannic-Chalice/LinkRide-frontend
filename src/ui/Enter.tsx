@@ -28,9 +28,7 @@ export const Rise = ({delay, style, children}: Props) => {
         style,
         {
           opacity: follow(clock, easeOut),
-          transform: [
-            {translateY: follow(clock, t => 24 * (1 - easeOut(t)))},
-          ],
+          transform: [{translateY: follow(clock, t => 24 * (1 - easeOut(t)))}],
         },
       ]}>
       {children}

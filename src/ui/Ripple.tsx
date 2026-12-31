@@ -27,9 +27,7 @@ const Ripple = ({size, children}: {size: number; children: ReactNode}) => {
                 opacity: follow(clock, t =>
                   t === 1 ? 0 : 0.3 * (1 - along(t)),
                 ),
-                transform: [
-                  {scale: follow(clock, t => 0.8 + 0.8 * along(t))},
-                ],
+                transform: [{scale: follow(clock, t => 0.8 + 0.8 * along(t))}],
               },
             ]}
           />

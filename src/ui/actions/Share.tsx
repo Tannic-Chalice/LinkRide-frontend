@@ -16,9 +16,7 @@ const Share = ({color}: ActionProps) => {
           transform: [
             {
               translateY: follow(clock, t =>
-                t < 0.55
-                  ? 14 - 26 * (t / 0.55)
-                  : -12 * (1 - (t - 0.55) / 0.45),
+                t < 0.55 ? 14 - 26 * (t / 0.55) : -12 * (1 - (t - 0.55) / 0.45),
               ),
             },
           ],

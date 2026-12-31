@@ -3,8 +3,7 @@ import React from 'react';
 import {follow, useClock} from '../motion';
 import {ActionProps, Box, Part} from './shared';
 
-const FACE =
-  'M32 8a24 24 0 1 1 0 48a24 24 0 1 1 0-48';
+const FACE = 'M32 8a24 24 0 1 1 0 48a24 24 0 1 1 0-48';
 
 // The hands run round and stop where the icon has them. A screen that is still
 // waiting sends them round again and again.
