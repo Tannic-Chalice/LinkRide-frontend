@@ -2,6 +2,7 @@ import React, {ComponentType} from 'react';
 
 import Icon, {IconName} from '../Icon';
 import {ActionProps} from './shared';
+import Clock from './Clock';
 import Cross from './Cross';
 import Lock from './Lock';
 import Tick from './Tick';
@@ -11,6 +12,7 @@ export const ACTIONS: Partial<Record<IconName, ComponentType<ActionProps>>> = {
   checkBig: Tick,
   xBig: Cross,
   lockBig: Lock,
+  clockBig: Clock,
 };
 
 const ActionIcon = ({name, color, loop}: ActionProps & {name: IconName}) => {
