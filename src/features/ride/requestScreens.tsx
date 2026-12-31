@@ -6,6 +6,7 @@ import {Booking, cancelBooking, getBooking} from '../../services/rides';
 import Avatar from '../../ui/Avatar';
 import {Button, Link} from '../../ui/Button';
 import Message, {Loading, Problem} from '../../ui/Message';
+import Ripple from '../../ui/Ripple';
 import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
 import Ticket from '../../ui/Ticket';
@@ -73,11 +74,13 @@ export const RequestSentScreen = ({
         </>
       }>
       <View style={styles.center}>
-        <View style={styles.outer}>
-          <View style={styles.inner}>
-            <Avatar name={data.ride.driverName} size={120} />
+        <Ripple size={240}>
+          <View style={styles.outer}>
+            <View style={styles.inner}>
+              <Avatar name={data.ride.driverName} size={120} />
+            </View>
           </View>
-        </View>
+        </Ripple>
         <Title size={80} color={colors.lime} center>
           Asked!
         </Title>
