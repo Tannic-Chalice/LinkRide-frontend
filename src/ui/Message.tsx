@@ -2,6 +2,7 @@ import React, {ReactNode, useEffect, useState} from 'react';
 import {Animated, StyleSheet, View} from 'react-native';
 
 import {ApiError} from '../services/api';
+import ActionIcon from './actions';
 import Avatar from './Avatar';
 import {Button, Link} from './Button';
 import {Pop, Rise} from './Enter';
@@ -20,6 +21,10 @@ type Props = {
   iconColor?: string;
   // Shows a person instead of an icon.
   person?: string;
+  // False keeps the icon still, such as when asking before deleting.
+  action?: boolean;
+  // Repeats the icon's action, for screens that are still waiting.
+  loop?: boolean;
   title: string;
   titleSize?: number;
   titleColor?: string;
@@ -40,6 +45,8 @@ const Message = ({
   circle = colors.ink,
   iconColor = color,
   person,
+  action = true,
+  loop,
   title,
   titleSize = 52,
   titleColor = textOn(color),
@@ -100,7 +107,11 @@ const Message = ({
               <Avatar name={person} size={120} />
             ) : (
               <View style={[styles.circle, {backgroundColor: circle}]}>
-                <Icon name={icon!} color={iconColor} />
+                {action ? (
+                  <ActionIcon name={icon!} color={iconColor} loop={loop} />
+                ) : (
+                  <Icon name={icon!} color={iconColor} />
+                )}
               </View>
             )}
           </Pop>

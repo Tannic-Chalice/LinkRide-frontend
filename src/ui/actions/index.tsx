@@ -1,0 +1,18 @@
+import React, {ComponentType} from 'react';
+
+import Icon, {IconName} from '../Icon';
+import {ActionProps} from './shared';
+
+// What each big icon does when its screen appears. The rest stay still.
+export const ACTIONS: Partial<Record<IconName, ComponentType<ActionProps>>> = {};
+
+const ActionIcon = ({name, color, loop}: ActionProps & {name: IconName}) => {
+  const Action = ACTIONS[name];
+  return Action ? (
+    <Action color={color} loop={loop} />
+  ) : (
+    <Icon name={name} color={color} />
+  );
+};
+
+export default ActionIcon;
