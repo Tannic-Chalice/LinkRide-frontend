@@ -6,6 +6,11 @@ import Message from '../src/ui/Message';
 import {pop, useClock} from '../src/ui/motion';
 import {colors} from '../src/ui/theme';
 
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({}),
+  useFocusEffect: () => {},
+}));
+
 const still = AccessibilityInfo.isReduceMotionEnabled as jest.Mock;
 afterEach(() => still.mockResolvedValue(true));
 
