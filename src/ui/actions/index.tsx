@@ -3,12 +3,14 @@ import React, {ComponentType} from 'react';
 import Icon, {IconName} from '../Icon';
 import {ActionProps} from './shared';
 import Cross from './Cross';
+import Lock from './Lock';
 import Tick from './Tick';
 
 // What each big icon does when its screen appears. The rest stay still.
 export const ACTIONS: Partial<Record<IconName, ComponentType<ActionProps>>> = {
   checkBig: Tick,
   xBig: Cross,
+  lockBig: Lock,
 };
 
 const ActionIcon = ({name, color, loop}: ActionProps & {name: IconName}) => {
