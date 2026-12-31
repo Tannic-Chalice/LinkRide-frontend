@@ -9,6 +9,7 @@ import Cross from './Cross';
 import Lock from './Lock';
 import Mail from './Mail';
 import Pin from './Pin';
+import Share from './Share';
 import Tick from './Tick';
 import Wifi from './Wifi';
 
@@ -23,6 +24,7 @@ export const ACTIONS: Partial<Record<IconName, ComponentType<ActionProps>>> = {
   bellBig: Bell,
   wifiBig: Wifi,
   ridesBig: Car,
+  shareBig: Share,
 };
 
 const ActionIcon = ({name, color, loop}: ActionProps & {name: IconName}) => {
