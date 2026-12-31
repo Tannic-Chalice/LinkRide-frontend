@@ -311,7 +311,7 @@ export const resetBackend = () => {
   global.fetch = jest.fn(async (url: any, options: any) => {
     const call: Call = {
       method: options.method,
-      path: String(url).replace(/^http:\/\/[^/]+:8080\/api\/v1/, ''),
+      path: String(url).replace(/^https?:\/\/[^/]+\/api\/v1/, ''),
       body: options.body && JSON.parse(options.body),
       token: options.headers.Authorization,
     };
