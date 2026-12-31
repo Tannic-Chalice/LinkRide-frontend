@@ -8,7 +8,8 @@ import Avatar from '../../ui/Avatar';
 import {Button, Pill, RoundButton} from '../../ui/Button';
 import MapScreen from '../../ui/MapScreen';
 import Message, {Loading, Problem} from '../../ui/Message';
-import {Title, Txt} from '../../ui/Text';
+import RollingTitle from '../../ui/RollingTitle';
+import {Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useBooking} from '../../ui/useBooking';
 import {useLoad} from '../../ui/useLoad';
@@ -81,13 +82,19 @@ const OnTheWayScreen = ({navigation, route}: ScreenProps<'OnTheWay'>) => {
           ? `${driver} has set off`
           : `${driver} leaves ${day(data.pickupTime)}`}
       </Txt>
-      <Title size={92} color={colors.lime} lines={1} style={styles.big}>
-        {here
-          ? 'here'
-          : pickup
-          ? `${minutesUntil(pickup.eta)} min`
-          : clock(data.pickupTime)}
-      </Title>
+      <RollingTitle
+        value={
+          here
+            ? 'here'
+            : pickup
+            ? `${minutesUntil(pickup.eta)} min`
+            : clock(data.pickupTime)
+        }
+        size={92}
+        color={colors.lime}
+        lines={1}
+        style={styles.big}
+      />
       <Txt color={colors.off} numberOfLines={1}>
         {pickup && !here ? 'away from' : 'at'} {place}
       </Txt>

@@ -3,7 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import MapView, {Marker, Polyline, PROVIDER_GOOGLE} from 'react-native-maps';
 
 import {decodePolyline, LatLng} from '../utils/polyline';
-import Icon from './Icon';
+import CarMarker from './CarMarker';
 import {colors} from './theme';
 
 // The route of a ride, with its stops and the car.
@@ -55,13 +55,7 @@ const RideMap = ({
           <View style={[styles.stop, index > 0 && styles.end]} />
         </Marker>
       ))}
-      {car && (
-        <Marker coordinate={car} anchor={{x: 0.5, y: 0.5}} zIndex={2}>
-          <View style={styles.car}>
-            <Icon name="rides" color={colors.lime} />
-          </View>
-        </Marker>
-      )}
+      {car && <CarMarker car={car} />}
     </MapView>
   );
 };
@@ -76,14 +70,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   end: {borderRadius: 4, backgroundColor: colors.orange},
-  car: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.ink,
-  },
 });
 
 export default RideMap;

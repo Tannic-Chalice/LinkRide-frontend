@@ -1,8 +1,9 @@
 import React from 'react';
-import {Image, StyleSheet, View} from 'react-native';
+import {Image, StyleSheet} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
 import {Button, Link} from '../../ui/Button';
+import {Rise, Slide} from '../../ui/Enter';
 import Screen from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
@@ -12,30 +13,34 @@ const WelcomeScreen = ({navigation}: ScreenProps<'Welcome'>) => (
     color={colors.blue}
     behind={
       <>
-        <View style={[styles.circle, styles.lime]}>
+        <Slide x={220} y={-80} style={[styles.circle, styles.lime]}>
           <Image
             source={require('../../assets/images/people/rider1.jpg')}
             style={styles.photo}
           />
-        </View>
-        <View style={[styles.circle, styles.orange]}>
+        </Slide>
+        <Slide
+          x={-230}
+          y={70}
+          delay={120}
+          style={[styles.circle, styles.orange]}>
           <Image
             source={require('../../assets/images/people/rider2.jpg')}
             style={[styles.photo, styles.wide]}
           />
-        </View>
+        </Slide>
       </>
     }
     footer={
       <>
-        <View style={styles.words}>
+        <Rise delay={450} style={styles.words}>
           <Title size={72} color={colors.white}>
             {'Campus,\nshared.'}
           </Title>
           <Txt size={16} color={colors.white}>
             Get a seat with someone from your college.
           </Txt>
-        </View>
+        </Rise>
         <Button
           label="Make an account"
           color={colors.lime}

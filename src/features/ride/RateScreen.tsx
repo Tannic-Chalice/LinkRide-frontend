@@ -5,6 +5,7 @@ import {ScreenProps} from '../../navigation/routes';
 import {ApiError} from '../../services/api';
 import {rateBooking} from '../../services/rides';
 import Avatar from '../../ui/Avatar';
+import Bounce from '../../ui/Bounce';
 import {Button, Link} from '../../ui/Button';
 import {TagChip} from '../../ui/Fields';
 import Icon from '../../ui/Icon';
@@ -76,12 +77,14 @@ const RateScreen = ({navigation, route}: ScreenProps<'Rate'>) => {
       }>
       <Title size={60}>{`How was\n${first(name)}?`}</Title>
       <View style={styles.person}>
-        <Avatar
-          name={name}
-          size={180}
-          ring={colors.ink}
-          on={rider ? colors.pink : colors.lime}
-        />
+        <Bounce when={stars === 5} from={1.12}>
+          <Avatar
+            name={name}
+            size={180}
+            ring={colors.ink}
+            on={rider ? colors.pink : colors.lime}
+          />
+        </Bounce>
       </View>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map(value => (
@@ -91,7 +94,9 @@ const RateScreen = ({navigation, route}: ScreenProps<'Rate'>) => {
             accessibilityLabel={plural(value, 'star')}
             accessibilityState={{selected: value === stars}}
             onPress={() => setStars(value)}>
-            <Icon name={value <= stars ? 'star' : 'starOutline'} />
+            <Bounce when={value <= stars} from={0.4} delay={(value - 1) * 60}>
+              <Icon name={value <= stars ? 'star' : 'starOutline'} />
+            </Bounce>
           </Pressable>
         ))}
       </View>

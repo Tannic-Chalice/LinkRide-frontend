@@ -1,0 +1,10 @@
+<resources>
+
+    <!-- Android 12 and later show their own splash first. It is kept plain, so
+         that it runs straight into the animation. -->
+    <style name="AppTheme" parent="BaseAppTheme">
+        <item name="android:windowSplashScreenBackground">@color/splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+</resources>

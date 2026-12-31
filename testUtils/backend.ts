@@ -192,7 +192,7 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
     case 'GET /college':
       return [
         200,
-        {name: 'RVCE', emailDomain: 'rvce.edu.in', campus, riderCostPerKm: 4},
+        {name: 'RV College of Engineering', emailDomain: 'rvce.edu.in', campus, riderCostPerKm: 4},
       ];
     case 'POST /auth/login':
     case 'POST /auth/refresh':

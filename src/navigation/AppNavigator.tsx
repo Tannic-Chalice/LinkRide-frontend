@@ -73,6 +73,7 @@ import {
   ResetSentScreen,
 } from '../features/start/messages';
 import SignUpScreen from '../features/start/SignUpScreen';
+import TermsScreen from '../features/start/TermsScreen';
 import WelcomeScreen from '../features/start/WelcomeScreen';
 import EditPlaceScreen from '../features/stuff/EditPlaceScreen';
 import MeScreen from '../features/stuff/MeScreen';
@@ -97,8 +98,10 @@ import {
   setAccountPausedHandler,
   setSessionExpiredHandler,
 } from '../services/api';
+import {restore} from '../services/cache';
 import {getAuthData} from '../services/storage';
 import {loadMode} from '../state/mode';
+import {hideSplash} from '../ui/Loader';
 import {colors} from '../ui/theme';
 import {Routes} from './routes';
 
@@ -117,6 +120,7 @@ const firstScreens = async (): Promise<InitialState> => {
   if (!auth?.accessToken) {
     return {routes: [{name: 'Welcome'}]};
   }
+  await restore();
   return (await loadMode()) === 'driving'
     ? {index: 1, routes: [{name: 'Home'}, {name: 'DriverHome'}]}
     : {routes: [{name: 'Home'}]};
@@ -140,11 +144,15 @@ const AppNavigator = () => {
   }
   const tab = {animation: 'none'} as const;
   return (
-    <NavigationContainer ref={navigationRef} initialState={initialState}>
+    <NavigationContainer
+      ref={navigationRef}
+      initialState={initialState}
+      onReady={hideSplash}>
       <Stack.Navigator
         screenOptions={{headerShown: false, animation: 'slide_from_right'}}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
+        <Stack.Screen name="Terms" component={TermsScreen} />
         <Stack.Screen name="CheckEmail" component={CheckEmailScreen} />
         <Stack.Screen name="EmailResent" component={EmailResentScreen} />
         <Stack.Screen name="LogIn" component={LogInScreen} />

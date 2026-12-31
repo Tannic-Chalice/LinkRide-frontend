@@ -1,9 +1,9 @@
-import React, {useCallback} from 'react';
+import React, {useCallback, useEffect} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege, getProfile} from '../../services/account';
+import {getCollege, getProfile, shortName} from '../../services/account';
 import {metersBetween} from '../../services/location';
 import {
   Booking,
@@ -11,6 +11,7 @@ import {
   getReceivedBookings,
   Ride,
 } from '../../services/rides';
+import {fetchAhead} from '../../services/screens';
 import {setMode} from '../../state/mode';
 import {openOfferRide} from '../../state/offer';
 import Avatar from '../../ui/Avatar';
@@ -51,15 +52,24 @@ const earnings = (bookings: Booking[]) => {
 
 const DriverHomeScreen = ({navigation}: ScreenProps<'DriverHome'>) => {
   useFocusEffect(useCallback(() => setMode('driving'), []));
-  const {data, error, reload, retry} = useLoad(async () => {
-    const [rides, bookings, college, me] = await Promise.all([
-      getMyRides(),
-      getReceivedBookings(),
-      getCollege(),
-      getProfile(),
-    ]);
-    return {rides: upcoming(rides), bookings, college, me};
-  }, 20000);
+  const {data, error, reload, retry, fresh} = useLoad(
+    async () => {
+      const [rides, bookings, college, me] = await Promise.all([
+        getMyRides(),
+        getReceivedBookings(),
+        getCollege(),
+        getProfile(),
+      ]);
+      return {rides: upcoming(rides), bookings, college, me};
+    },
+    20000,
+    'driverHome',
+  );
+  useEffect(() => {
+    if (fresh) {
+      fetchAhead();
+    }
+  }, [fresh]);
   if (error) {
     return <Problem error={error} onRetry={retry} />;
   }
@@ -75,9 +85,12 @@ const DriverHomeScreen = ({navigation}: ScreenProps<'DriverHome'>) => {
   const about = (ride: Ride) => {
     const home = metersBetween(ride.pickup, college.campus) < CAMPUS_METERS;
     const taken = ride.offeredSeats - ride.availableSeats;
-    return `${capitalize(day(ride.departureTime))} ${home ? 'from' : 'to'} ${
-      college.name
-    }, ${taken} of ${plural(ride.offeredSeats, 'seat')} taken`;
+    return `${capitalize(day(ride.departureTime))} ${
+      home ? 'from' : 'to'
+    } ${shortName(college)}, ${taken} of ${plural(
+      ride.offeredSeats,
+      'seat',
+    )} taken`;
   };
   const open = (ride: Ride) =>
     ride.status === 'IN_PROGRESS'

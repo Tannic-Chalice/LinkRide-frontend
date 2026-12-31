@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/make-icons.py. Change that, not this. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.14" android:scaleY="0.14"
+        android:translateX="17.6" android:translateY="18.44">
+        <path android:pathData="M150,116V326C150,414 270,414 270,326V250" android:strokeColor="#14120F"
+            android:strokeWidth="60" android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path android:pathData="M270,286C270,222 312,196 370,204" android:strokeColor="#14120F"
+            android:strokeWidth="60" android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path android:pathData="M128,116a22,22 0 1,0 44,0a22,22 0 1,0 -44,0"
+            android:fillColor="#FFFFFF" />
+        <path android:pathData="M348,204a22,22 0 1,0 44,0a22,22 0 1,0 -44,0"
+            android:fillColor="#D6FF3D" />
+    </group>
+</vector>

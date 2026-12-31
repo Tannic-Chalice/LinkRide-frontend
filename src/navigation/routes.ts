@@ -12,6 +12,7 @@ export type Routes = {
   // Start
   Welcome: undefined;
   SignUp: undefined;
+  Terms: undefined;
   CheckEmail: {email: string};
   EmailResent: undefined;
   LogIn: {email?: string} | undefined;

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
 import {getCollege} from '../../services/account';
@@ -18,6 +18,7 @@ const SignUpScreen = ({navigation}: ScreenProps<'SignUp'>) => {
   const [phone, setPhone] = useState('+91 ');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [accepted, setAccepted] = useState(false);
   const {toast, show, busy, run} = useAction();
   const domain = useLoad(getCollege).data?.emailDomain;
 
@@ -34,6 +35,9 @@ const SignUpScreen = ({navigation}: ScreenProps<'SignUp'>) => {
     }
     if (password.length < 8) {
       return show('Use at least 8 characters for the password.');
+    }
+    if (!accepted) {
+      return show('Accept the terms to create your account.');
     }
     run(async () => {
       const auth = await signupAPI(
@@ -116,6 +120,21 @@ const SignUpScreen = ({navigation}: ScreenProps<'SignUp'>) => {
           onChangeText={setPassword}
           secureTextEntry
           autoCapitalize="none"
+        />
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel="I accept the terms and privacy notice"
+          accessibilityState={{checked: accepted}}
+          onPress={() => setAccepted(!accepted)}
+          hitSlop={6}>
+          <Txt size={14} color={colors.white}>
+            {accepted ? '☑' : '☐'}  I accept the terms and privacy notice
+          </Txt>
+        </Pressable>
+        <Link
+          label="Read the terms"
+          color={colors.white}
+          onPress={() => navigation.navigate('Terms')}
         />
       </Stack>
     </Screen>

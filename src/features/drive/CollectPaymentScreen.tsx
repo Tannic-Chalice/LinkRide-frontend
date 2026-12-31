@@ -7,6 +7,7 @@ import Avatar from '../../ui/Avatar';
 import {Button} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
 import Screen, {useAction} from '../../ui/Screen';
+import RollingTitle from '../../ui/RollingTitle';
 import {Title, Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
@@ -54,9 +55,7 @@ const CollectPaymentScreen = ({
       <Title size={34} style={styles.title}>
         Collect
       </Title>
-      <Title size={140} lines={1}>
-        {money(total)}
-      </Title>
+      <RollingTitle value={money(total)} size={140} lines={1} />
       <View style={styles.list}>
         {riders.map(booking => (
           <View key={booking.bookingId} style={styles.rider}>

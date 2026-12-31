@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, {ReactNode, useState} from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 
+import Icon from './Icon';
 import {Txt} from './Text';
 import {colors, fonts} from './theme';
 
@@ -20,6 +21,7 @@ type FieldProps = Omit<TextInputProps, 'style'> & {
 };
 
 export const Field = ({label, grey, onPress, tall, ...input}: FieldProps) => {
+  const [shown, setShown] = useState(false);
   const style = [
     styles.field,
     grey && {backgroundColor: colors.field},
@@ -49,16 +51,38 @@ export const Field = ({label, grey, onPress, tall, ...input}: FieldProps) => {
       </Pressable>
     );
   }
+  const box = (
+    <TextInput
+      accessibilityLabel={label}
+      placeholderTextColor={colors.muted}
+      multiline={tall}
+      {...input}
+      secureTextEntry={input.secureTextEntry && !shown}
+      style={[styles.input, tall && styles.tallInput]}
+    />
+  );
+  if (!input.secureTextEntry) {
+    return (
+      <View style={style}>
+        {caption}
+        {box}
+      </View>
+    );
+  }
+  // A password field has an eye that shows what was typed.
   return (
-    <View style={style}>
-      {caption}
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={colors.muted}
-        multiline={tall}
-        {...input}
-        style={[styles.input, tall && styles.tallInput]}
-      />
+    <View style={[style, styles.secret]}>
+      <View style={styles.secretText}>
+        {caption}
+        {box}
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+        onPress={() => setShown(!shown)}
+        hitSlop={12}>
+        <Icon name={shown ? 'eyeOff' : 'eye'} color={colors.muted} />
+      </Pressable>
     </View>
   );
 };
@@ -238,6 +262,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   tall: {minHeight: 190, justifyContent: 'flex-start', paddingTop: 18},
+  secret: {flexDirection: 'row', alignItems: 'center', gap: 12},
+  secretText: {flex: 1},
   input: {
     padding: 0,
     height: 25,

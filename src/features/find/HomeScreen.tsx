@@ -3,7 +3,7 @@ import {Pressable, StyleSheet, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege, getProfile} from '../../services/account';
+import {getCollege, getProfile, shortName} from '../../services/account';
 import {getFavorites, toPlace} from '../../services/favorites';
 import {getPosition} from '../../services/location';
 import {getUnreadCount} from '../../services/notifications';
@@ -14,11 +14,13 @@ import {
   Search,
   searchRides,
 } from '../../services/rides';
+import {fetchAhead} from '../../services/screens';
 import {setMode} from '../../state/mode';
 import Avatar from '../../ui/Avatar';
 import {Button, RoundButton} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
 import {ChipRow} from '../../ui/RideRow';
+import RollingTitle from '../../ui/RollingTitle';
 import Screen from '../../ui/Screen';
 import Segments from '../../ui/Segments';
 import {Title, Txt} from '../../ui/Text';
@@ -77,16 +79,30 @@ const RidesHome = ({
   onSwitch: (goingHome: boolean) => void;
   navigation: ScreenProps<'Home'>['navigation'];
 }) => {
-  const {data, error, reload, retry} = useLoad(() => loadRides(goingHome));
-  const top = useLoad(async () => {
-    const [profile, unread, college] = await Promise.all([
-      getProfile(),
-      getUnreadCount(),
-      getCollege(),
-    ]);
-    return {profile, unread, college};
-  }).data;
-  const paused = top?.profile.paused;
+  const {data, error, reload, retry} = useLoad(
+    () => loadRides(goingHome),
+    undefined,
+    goingHome ? 'ridesHome' : 'ridesToCampus',
+  );
+  const {data: top, fresh} = useLoad(
+    async () => {
+      const [profile, unread, college] = await Promise.all([
+        getProfile(),
+        getUnreadCount(),
+        getCollege(),
+      ]);
+      return {profile, unread, college};
+    },
+    undefined,
+    'homeTop',
+  );
+  useEffect(() => {
+    if (fresh) {
+      fetchAhead();
+    }
+  }, [fresh]);
+  // Never act on a saved answer: the pause may have ended since.
+  const paused = fresh && top?.profile.paused;
   useEffect(() => {
     if (paused) {
       navigation.reset({index: 0, routes: [{name: 'AccountPaused'}]});
@@ -112,7 +128,7 @@ const RidesHome = ({
     goingHome
       ? match.originName
       : `${walk(match.walkToPickupMeters)} to pickup`;
-  const college = top?.college.name ?? 'college';
+  const college = top ? shortName(top.college) : 'college';
 
   return (
     <Screen color={color} tab="Rides" onRefresh={reload}>
@@ -178,9 +194,13 @@ const RidesHome = ({
                 destination: search!.destination,
               })
             }>
-            <Title size={160} color={lit} lines={1} style={styles.time}>
-              {clock(next.pickupTime)}
-            </Title>
+            <RollingTitle
+              value={clock(next.pickupTime)}
+              size={160}
+              color={lit}
+              lines={1}
+              style={styles.time}
+            />
           </Pressable>
           <View style={styles.person}>
             <Avatar name={next.driverName} size={60} />

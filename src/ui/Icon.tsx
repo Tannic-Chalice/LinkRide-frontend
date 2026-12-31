@@ -7,6 +7,8 @@ import CheckBig from '../assets/icons/check.svg';
 import Check from '../assets/icons/checkSmall.svg';
 import ClockBig from '../assets/icons/clock.svg';
 import Down from '../assets/icons/down.svg';
+import Eye from '../assets/icons/eye.svg';
+import EyeOff from '../assets/icons/eyeOff.svg';
 import LockBig from '../assets/icons/lock.svg';
 import MailBig from '../assets/icons/mail.svg';
 import Menu from '../assets/icons/menu.svg';
@@ -40,6 +42,8 @@ const icons = {
   checkBig: CheckBig,
   clockBig: ClockBig,
   down: Down,
+  eye: Eye,
+  eyeOff: EyeOff,
   lockBig: LockBig,
   mailBig: MailBig,
   menu: Menu,

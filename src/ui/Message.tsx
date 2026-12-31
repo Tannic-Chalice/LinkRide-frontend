@@ -1,9 +1,12 @@
-import React, {ReactNode} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {ReactNode, useEffect, useState} from 'react';
+import {Animated, StyleSheet, View} from 'react-native';
 
 import {ApiError} from '../services/api';
+import ActionIcon from './actions';
 import Avatar from './Avatar';
+import Burst from './Burst';
 import {Button, Link} from './Button';
+import {Pop, Rise} from './Enter';
 import Icon, {IconName} from './Icon';
 import Screen from './Screen';
 import {Title, Txt} from './Text';
@@ -19,6 +22,10 @@ type Props = {
   iconColor?: string;
   // Shows a person instead of an icon.
   person?: string;
+  // False keeps the icon still, such as when asking before deleting.
+  action?: boolean;
+  // Repeats the icon's action, for screens that are still waiting.
+  loop?: boolean;
   title: string;
   titleSize?: number;
   titleColor?: string;
@@ -39,6 +46,8 @@ const Message = ({
   circle = colors.ink,
   iconColor = color,
   person,
+  action = true,
+  loop,
   title,
   titleSize = 52,
   titleColor = textOn(color),
@@ -93,22 +102,39 @@ const Message = ({
         </>
       }>
       <View style={[styles.body, back ? styles.withBack : styles.alone]}>
-        {person ? (
-          <Avatar name={person} size={120} />
-        ) : (
-          icon && (
-            <View style={[styles.circle, {backgroundColor: circle}]}>
-              <Icon name={icon} color={iconColor} />
-            </View>
-          )
+        {(person || icon) && (
+          <View>
+            {action && icon === 'checkBig' && <Burst />}
+            <Pop>
+              {person ? (
+                <Avatar name={person} size={120} />
+              ) : (
+                <View style={[styles.circle, {backgroundColor: circle}]}>
+                  {action ? (
+                    <ActionIcon name={icon!} color={iconColor} loop={loop} />
+                  ) : (
+                    <Icon name={icon!} color={iconColor} />
+                  )}
+                </View>
+              )}
+            </Pop>
+          </View>
         )}
-        <Title size={titleSize} color={titleColor} center style={styles.title}>
-          {title}
-        </Title>
+        <Rise delay={380}>
+          <Title
+            size={titleSize}
+            color={titleColor}
+            center
+            style={styles.title}>
+            {title}
+          </Title>
+        </Rise>
         {!!body && (
-          <Txt size={15} color={text} center style={styles.text}>
-            {body}
-          </Txt>
+          <Rise delay={480}>
+            <Txt size={15} color={text} center style={styles.text}>
+              {body}
+            </Txt>
+          </Rise>
         )}
         {children}
       </View>
@@ -151,12 +177,39 @@ export const Problem = ({
     />
   );
 
+// Each dot hops a beat after the one before it.
+const Dot = ({color, index}: {color: string; index: number}) => {
+  const [hop] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const move = (toValue: number) =>
+      Animated.timing(hop, {toValue, duration: 260, useNativeDriver: true});
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(index * 140),
+        move(-18),
+        move(0),
+        Animated.delay((2 - index) * 140 + 240),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [hop, index]);
+  return (
+    <Animated.View
+      style={[
+        styles.dot,
+        {backgroundColor: color, transform: [{translateY: hop}]},
+      ]}
+    />
+  );
+};
+
 export const Loading = ({title = 'One\nmoment'}: {title?: string}) => (
   <Screen color={colors.blue}>
     <View style={styles.loading}>
       <View style={styles.dots}>
-        {[colors.lime, colors.pink, colors.orange].map(dot => (
-          <View key={dot} style={[styles.dot, {backgroundColor: dot}]} />
+        {[colors.lime, colors.pink, colors.orange].map((dot, index) => (
+          <Dot key={dot} color={dot} index={index} />
         ))}
       </View>
       <Title color={colors.white} center style={styles.title}>

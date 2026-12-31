@@ -31,3 +31,8 @@ jest.mock('@react-native-community/geolocation', () => ({
 const {StatusBar} = require('react-native');
 StatusBar.setTranslucent = () => {};
 StatusBar.setBackgroundColor = () => {};
+
+// Screens are tested as they look once their animations are over.
+require('react-native').AccessibilityInfo.isReduceMotionEnabled.mockResolvedValue(
+  true,
+);

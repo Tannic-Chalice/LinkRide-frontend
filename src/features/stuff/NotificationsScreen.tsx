@@ -43,7 +43,11 @@ const ICONS: Record<NotificationCategory, IconName> = {
 };
 
 const NotificationsScreen = ({navigation}: ScreenProps<'Notifications'>) => {
-  const {data, setData, error, reload, retry} = useLoad(getNotifications);
+  const {data, setData, error, reload, retry} = useLoad(
+    getNotifications,
+    undefined,
+    'notifications',
+  );
   const {toast, run} = useAction();
   if (error) {
     return <Problem error={error} onRetry={retry} back />;

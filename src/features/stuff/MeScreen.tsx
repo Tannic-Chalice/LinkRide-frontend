@@ -2,10 +2,9 @@ import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege, getProfile} from '../../services/account';
-import {getFavorites} from '../../services/favorites';
+import {loadMe} from '../../services/screens';
 import {logOut} from '../../state/logOut';
-import {formatPlate, getMyVehicle} from '../../services/vehicles';
+import {formatPlate} from '../../services/vehicles';
 import {setMode} from '../../state/mode';
 import {openCar} from '../../state/offer';
 import Avatar from '../../ui/Avatar';
@@ -18,15 +17,7 @@ import {useLoad} from '../../ui/useLoad';
 import {money} from '../../utils/words';
 
 const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
-  const {data, error, reload, retry} = useLoad(async () => {
-    const [profile, college, car, places] = await Promise.all([
-      getProfile(),
-      getCollege(),
-      getMyVehicle(),
-      getFavorites(),
-    ]);
-    return {profile, college, car, places};
-  });
+  const {data, error, reload, retry} = useLoad(loadMe, undefined, 'me');
   if (error) {
     return <Problem error={error} onRetry={retry} />;
   }
@@ -35,7 +26,7 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
   }
   const {profile, college, car, places} = data;
   const [firstName, ...others] = profile.fullName.split(' ');
-  const initial = others.length ? `\n${others[others.length - 1][0]}.` : '';
+  const initial = others.length ? `${others[others.length - 1][0]}.` : '';
 
   const stat = (color: string, value: string, label: string) => (
     <View style={[styles.stat, {backgroundColor: color}]}>
@@ -77,10 +68,13 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
           on={colors.pink}
         />
       </View>
-      <Title size={68} style={styles.name}>
-        {firstName}
-        {initial}
-      </Title>
+      {/* Each on its own line, so a long name shrinks instead of breaking. */}
+      <View style={styles.name}>
+        <Title size={68} lines={1} minimumFontScale={0.3}>
+          {firstName}
+        </Title>
+        {!!initial && <Title size={68}>{initial}</Title>}
+      </View>
       <Txt size={15} weight="semibold" style={styles.rating}>
         {college.name}
         {profile.rating != null &&
