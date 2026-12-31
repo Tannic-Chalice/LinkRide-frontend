@@ -77,12 +77,14 @@ const RateScreen = ({navigation, route}: ScreenProps<'Rate'>) => {
       }>
       <Title size={60}>{`How was\n${first(name)}?`}</Title>
       <View style={styles.person}>
-        <Avatar
-          name={name}
-          size={180}
-          ring={colors.ink}
-          on={rider ? colors.pink : colors.lime}
-        />
+        <Bounce when={stars === 5} from={1.12}>
+          <Avatar
+            name={name}
+            size={180}
+            ring={colors.ink}
+            on={rider ? colors.pink : colors.lime}
+          />
+        </Bounce>
       </View>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map(value => (
