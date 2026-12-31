@@ -2,7 +2,7 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege} from '../../services/account';
+import {getCollege, shortName} from '../../services/account';
 import {metersBetween} from '../../services/location';
 import {Booking, getMyBookings} from '../../services/rides';
 import {Button, Link, Pill} from '../../ui/Button';
@@ -45,7 +45,7 @@ const TripsScreen = ({navigation}: ScreenProps<'Trips'>) => {
   const toCampus = ({ride}: Booking) =>
     metersBetween(ride.destination, college.campus) < CAMPUS_METERS;
   const direction = (booking: Booking) =>
-    toCampus(booking) ? `to ${college.name}` : 'to home';
+    toCampus(booking) ? `to ${shortName(college)}` : 'to home';
   const open = (booking: Booking) => openBooking(navigation, booking);
 
   return (

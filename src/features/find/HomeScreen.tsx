@@ -3,7 +3,7 @@ import {Pressable, StyleSheet, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege, getProfile} from '../../services/account';
+import {getCollege, getProfile, shortName} from '../../services/account';
 import {getFavorites, toPlace} from '../../services/favorites';
 import {getPosition} from '../../services/location';
 import {getUnreadCount} from '../../services/notifications';
@@ -97,7 +97,7 @@ const RidesHome = ({
     return <Problem error={error} onRetry={retry} />;
   }
   if (!data) {
-    return <Loading />;
+    return <Loading title={'Finding\nseats'} />;
   }
 
   const color = goingHome ? colors.orange : colors.blue;
@@ -112,7 +112,7 @@ const RidesHome = ({
     goingHome
       ? match.originName
       : `${walk(match.walkToPickupMeters)} to pickup`;
-  const college = top?.college.name ?? 'college';
+  const college = top ? shortName(top.college) : 'college';
 
   return (
     <Screen color={color} tab="Rides" onRefresh={reload}>

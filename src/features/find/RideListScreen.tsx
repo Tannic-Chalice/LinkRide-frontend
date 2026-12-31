@@ -31,7 +31,7 @@ const RideListScreen = ({navigation, route}: ScreenProps<'RideList'>) => {
     return <Problem error={error} onRetry={retry} back />;
   }
   if (!data) {
-    return <Loading />;
+    return <Loading title={'Finding\nseats'} />;
   }
 
   if (!data.matches.length) {

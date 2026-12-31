@@ -44,6 +44,10 @@ export const getCollege = async (): Promise<College> => {
   return value;
 };
 
+// "RVCE" for rvce.edu.in: the full name is too long for buttons and headers.
+export const shortName = ({name, emailDomain}: College) =>
+  emailDomain ? emailDomain.split('.')[0].toUpperCase() : name;
+
 export type ReportReason =
   | 'UNSAFE_DRIVING'
   | 'RUDE'

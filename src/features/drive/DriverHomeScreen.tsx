@@ -3,7 +3,7 @@ import {Pressable, StyleSheet, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege, getProfile} from '../../services/account';
+import {getCollege, getProfile, shortName} from '../../services/account';
 import {metersBetween} from '../../services/location';
 import {
   Booking,
@@ -75,9 +75,12 @@ const DriverHomeScreen = ({navigation}: ScreenProps<'DriverHome'>) => {
   const about = (ride: Ride) => {
     const home = metersBetween(ride.pickup, college.campus) < CAMPUS_METERS;
     const taken = ride.offeredSeats - ride.availableSeats;
-    return `${capitalize(day(ride.departureTime))} ${home ? 'from' : 'to'} ${
-      college.name
-    }, ${taken} of ${plural(ride.offeredSeats, 'seat')} taken`;
+    return `${capitalize(day(ride.departureTime))} ${
+      home ? 'from' : 'to'
+    } ${shortName(college)}, ${taken} of ${plural(
+      ride.offeredSeats,
+      'seat',
+    )} taken`;
   };
   const open = (ride: Ride) =>
     ride.status === 'IN_PROGRESS'
