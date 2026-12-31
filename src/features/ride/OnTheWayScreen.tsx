@@ -9,7 +9,7 @@ import {Button, Pill, RoundButton} from '../../ui/Button';
 import MapScreen from '../../ui/MapScreen';
 import Message, {Loading, Problem} from '../../ui/Message';
 import RollingTitle from '../../ui/RollingTitle';
-import {Title, Txt} from '../../ui/Text';
+import {Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useBooking} from '../../ui/useBooking';
 import {useLoad} from '../../ui/useLoad';
