@@ -6,6 +6,7 @@ import {Booking, cancelBooking, getBooking} from '../../services/rides';
 import Avatar from '../../ui/Avatar';
 import {Button, Link} from '../../ui/Button';
 import Message, {Loading, Problem} from '../../ui/Message';
+import Pulse from '../../ui/Pulse';
 import Ripple from '../../ui/Ripple';
 import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
@@ -148,11 +149,11 @@ export const WaitingForReplyScreen = ({
         <Txt size={14}>
           About {money(data.fareEstimate)}, paid to the driver
         </Txt>
-        <View style={styles.pending}>
+        <Pulse style={styles.pending}>
           <Txt size={12} weight="bold">
             Pending
           </Txt>
-        </View>
+        </Pulse>
       </View>
       <Txt color={colors.white}>Phone numbers show once {driver} says yes.</Txt>
     </Screen>
