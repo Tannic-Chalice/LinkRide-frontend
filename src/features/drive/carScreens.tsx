@@ -133,6 +133,7 @@ export const CarInReviewScreen = ({navigation}: ScreenProps<'CarInReview'>) => {
     <Message
       color={colors.lime}
       icon="clockBig"
+      loop
       title={'Being\nchecked'}
       body={`Your college admin is looking at ${
         car ? formatPlate(car.numberPlate) : 'your car'
