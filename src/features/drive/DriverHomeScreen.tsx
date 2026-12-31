@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, {useCallback, useEffect} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 
@@ -11,6 +11,7 @@ import {
   getReceivedBookings,
   Ride,
 } from '../../services/rides';
+import {fetchAhead} from '../../services/screens';
 import {setMode} from '../../state/mode';
 import {openOfferRide} from '../../state/offer';
 import Avatar from '../../ui/Avatar';
@@ -51,15 +52,24 @@ const earnings = (bookings: Booking[]) => {
 
 const DriverHomeScreen = ({navigation}: ScreenProps<'DriverHome'>) => {
   useFocusEffect(useCallback(() => setMode('driving'), []));
-  const {data, error, reload, retry} = useLoad(async () => {
-    const [rides, bookings, college, me] = await Promise.all([
-      getMyRides(),
-      getReceivedBookings(),
-      getCollege(),
-      getProfile(),
-    ]);
-    return {rides: upcoming(rides), bookings, college, me};
-  }, 20000);
+  const {data, error, reload, retry, fresh} = useLoad(
+    async () => {
+      const [rides, bookings, college, me] = await Promise.all([
+        getMyRides(),
+        getReceivedBookings(),
+        getCollege(),
+        getProfile(),
+      ]);
+      return {rides: upcoming(rides), bookings, college, me};
+    },
+    20000,
+    'driverHome',
+  );
+  useEffect(() => {
+    if (fresh) {
+      fetchAhead();
+    }
+  }, [fresh]);
   if (error) {
     return <Problem error={error} onRetry={retry} />;
   }

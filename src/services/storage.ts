@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import {forgetAll} from './cache';
+
 export const saveAuthData = async (
   accessToken: string,
   refreshToken: string,
@@ -15,6 +17,7 @@ export const saveAuthData = async (
 };
 
 export const clearAuthData = async () => {
+  await forgetAll();
   try {
     await AsyncStorage.removeItem('accessToken');
     await AsyncStorage.removeItem('refreshToken');

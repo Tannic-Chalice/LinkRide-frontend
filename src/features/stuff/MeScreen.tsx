@@ -2,10 +2,9 @@ import React from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege, getProfile} from '../../services/account';
-import {getFavorites} from '../../services/favorites';
+import {loadMe} from '../../services/screens';
 import {logOut} from '../../state/logOut';
-import {formatPlate, getMyVehicle} from '../../services/vehicles';
+import {formatPlate} from '../../services/vehicles';
 import {setMode} from '../../state/mode';
 import {openCar} from '../../state/offer';
 import Avatar from '../../ui/Avatar';
@@ -18,15 +17,7 @@ import {useLoad} from '../../ui/useLoad';
 import {money} from '../../utils/words';
 
 const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
-  const {data, error, reload, retry} = useLoad(async () => {
-    const [profile, college, car, places] = await Promise.all([
-      getProfile(),
-      getCollege(),
-      getMyVehicle(),
-      getFavorites(),
-    ]);
-    return {profile, college, car, places};
-  });
+  const {data, error, reload, retry} = useLoad(loadMe, undefined, 'me');
   if (error) {
     return <Problem error={error} onRetry={retry} />;
   }

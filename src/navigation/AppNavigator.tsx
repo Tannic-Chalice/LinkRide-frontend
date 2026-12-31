@@ -98,6 +98,7 @@ import {
   setAccountPausedHandler,
   setSessionExpiredHandler,
 } from '../services/api';
+import {restore} from '../services/cache';
 import {getAuthData} from '../services/storage';
 import {loadMode} from '../state/mode';
 import {hideSplash} from '../ui/Loader';
@@ -119,6 +120,7 @@ const firstScreens = async (): Promise<InitialState> => {
   if (!auth?.accessToken) {
     return {routes: [{name: 'Welcome'}]};
   }
+  await restore();
   return (await loadMode()) === 'driving'
     ? {index: 1, routes: [{name: 'Home'}, {name: 'DriverHome'}]}
     : {routes: [{name: 'Home'}]};

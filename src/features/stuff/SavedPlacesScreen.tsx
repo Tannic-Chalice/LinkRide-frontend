@@ -18,7 +18,12 @@ import {useLoad} from '../../ui/useLoad';
 const ROW_COLORS = [colors.blue, colors.orange, colors.pink];
 
 const SavedPlacesScreen = ({navigation}: ScreenProps<'SavedPlaces'>) => {
-  const {data: places, error, reload, retry} = useLoad(getFavorites);
+  const {
+    data: places,
+    error,
+    reload,
+    retry,
+  } = useLoad(getFavorites, undefined, 'places');
   if (error) {
     return <Problem error={error} onRetry={retry} back />;
   }

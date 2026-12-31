@@ -6,6 +6,7 @@ import {jest} from '@jest/globals';
 import renderer, {act} from 'react-test-renderer';
 
 import App from '../App';
+import {forgetAll} from '../src/services/cache';
 import {resetOffer} from '../src/state/offer';
 import {resetBackend, state, TOKEN} from './backend';
 
@@ -76,6 +77,7 @@ export const reset = async () => {
   resetBackend();
   resetOffer();
   allowLocation(true);
+  await forgetAll();
   await AsyncStorage.clear();
 };
 

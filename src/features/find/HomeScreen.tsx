@@ -14,6 +14,7 @@ import {
   Search,
   searchRides,
 } from '../../services/rides';
+import {fetchAhead} from '../../services/screens';
 import {setMode} from '../../state/mode';
 import Avatar from '../../ui/Avatar';
 import {Button, RoundButton} from '../../ui/Button';
@@ -78,16 +79,30 @@ const RidesHome = ({
   onSwitch: (goingHome: boolean) => void;
   navigation: ScreenProps<'Home'>['navigation'];
 }) => {
-  const {data, error, reload, retry} = useLoad(() => loadRides(goingHome));
-  const top = useLoad(async () => {
-    const [profile, unread, college] = await Promise.all([
-      getProfile(),
-      getUnreadCount(),
-      getCollege(),
-    ]);
-    return {profile, unread, college};
-  }).data;
-  const paused = top?.profile.paused;
+  const {data, error, reload, retry} = useLoad(
+    () => loadRides(goingHome),
+    undefined,
+    goingHome ? 'ridesHome' : 'ridesToCampus',
+  );
+  const {data: top, fresh} = useLoad(
+    async () => {
+      const [profile, unread, college] = await Promise.all([
+        getProfile(),
+        getUnreadCount(),
+        getCollege(),
+      ]);
+      return {profile, unread, college};
+    },
+    undefined,
+    'homeTop',
+  );
+  useEffect(() => {
+    if (fresh) {
+      fetchAhead();
+    }
+  }, [fresh]);
+  // Never act on a saved answer: the pause may have ended since.
+  const paused = fresh && top?.profile.paused;
   useEffect(() => {
     if (paused) {
       navigation.reset({index: 0, routes: [{name: 'AccountPaused'}]});

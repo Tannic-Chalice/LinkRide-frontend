@@ -2,9 +2,10 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getCollege, shortName} from '../../services/account';
+import {shortName} from '../../services/account';
 import {metersBetween} from '../../services/location';
-import {Booking, getMyBookings} from '../../services/rides';
+import {Booking} from '../../services/rides';
+import {loadTrips} from '../../services/screens';
 import {Button, Link, Pill} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
 import {ChipRow} from '../../ui/RideRow';
@@ -19,14 +20,7 @@ import {capitalize, clock, day, first, money} from '../../utils/words';
 const CAMPUS_METERS = 1500;
 
 const TripsScreen = ({navigation}: ScreenProps<'Trips'>) => {
-  const {data, error, reload, retry} = useLoad(async () => {
-    const [bookings, college] = await Promise.all([
-      getMyBookings(),
-      getCollege(),
-    ]);
-    bookings.sort((a, b) => a.pickupTime.localeCompare(b.pickupTime));
-    return {bookings, college};
-  });
+  const {data, error, reload, retry} = useLoad(loadTrips, undefined, 'trips');
   if (error) {
     return <Problem error={error} onRetry={retry} />;
   }
