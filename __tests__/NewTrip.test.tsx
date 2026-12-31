@@ -65,7 +65,8 @@ it('adds a car first when there is none', async () => {
   await press('Send for approval');
   expect(text()).toContain('Fill in every field.');
   await type('Number plate', 'ka 05 mn 8821');
-  await type('Make and model', 'Maruti Suzuki Swift');
+  await press('Make and model');
+  await press('Maruti Suzuki Swift');
   await type('Colour', 'Red');
   await press('Send for approval');
   expect(called('POST', '/vehicles')[0].body).toEqual({
@@ -86,7 +87,9 @@ it('says when the number plate is taken', async () => {
   failures['POST /vehicles'] = [409, 'Duplicate'];
   await press('Offer a ride');
   await type('Number plate', 'KA05MN8821');
-  await type('Make and model', 'Hyundai i20');
+  await press('Make and model');
+  await type('Search cars', 'Hyundai Ioniq');
+  await press('Use “Hyundai Ioniq”');
   await type('Colour', 'Red');
   await press('Send for approval');
   expect(text()).toContain('That number plate is already registered.');

@@ -5,6 +5,7 @@ import {ScreenProps} from '../../navigation/routes';
 import {ApiError} from '../../services/api';
 import {formatPlate, getMyVehicle, saveVehicle} from '../../services/vehicles';
 import {Button} from '../../ui/Button';
+import CarPicker from '../../ui/CarPicker';
 import {Field, Stack, ToggleRow} from '../../ui/Fields';
 import Message from '../../ui/Message';
 import Screen, {useAction} from '../../ui/Screen';
@@ -92,14 +93,7 @@ export const AddCarScreen = ({navigation, route}: ScreenProps<'AddCar'>) => {
           autoCapitalize="characters"
           maxLength={15}
         />
-        <Field
-          label="Make and model"
-          placeholder="Maruti Suzuki Dzire"
-          value={model}
-          onChangeText={setModel}
-          autoCapitalize="words"
-          maxLength={80}
-        />
+        <CarPicker value={model} onChange={setModel} />
         <Field
           label="Colour"
           placeholder="White"
