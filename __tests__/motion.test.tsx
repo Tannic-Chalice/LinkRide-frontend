@@ -1,6 +1,7 @@
 import React from 'react';
 import {AccessibilityInfo, Animated} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
+import {afterEach, expect, it, jest} from '@jest/globals';
 
 import Message from '../src/ui/Message';
 import RollingTitle, {rolled} from '../src/ui/RollingTitle';
@@ -12,7 +13,9 @@ jest.mock('@react-navigation/native', () => ({
   useFocusEffect: () => {},
 }));
 
-const still = AccessibilityInfo.isReduceMotionEnabled as jest.Mock;
+const still = AccessibilityInfo.isReduceMotionEnabled as jest.Mock<
+  () => Promise<boolean>
+>;
 afterEach(() => still.mockResolvedValue(true));
 
 const read = async (reduce: boolean) => {
@@ -61,7 +64,8 @@ it('lets the button be pressed while the screen is still arriving', async () => 
     );
   });
   const button = tree.root.find(
-    node => node.props.accessibilityLabel === 'Back to home' && node.props.onPress,
+    node =>
+      node.props.accessibilityLabel === 'Back to home' && node.props.onPress,
   );
   act(() => button.props.onPress());
   expect(onPress).toHaveBeenCalled();
