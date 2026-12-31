@@ -16,7 +16,9 @@ jest.mock('@react-navigation/native', () => ({
 const still = AccessibilityInfo.isReduceMotionEnabled as jest.Mock<
   () => Promise<boolean>
 >;
-afterEach(() => still.mockResolvedValue(true));
+afterEach(() => {
+  still.mockResolvedValue(true);
+});
 
 const read = async (reduce: boolean) => {
   still.mockResolvedValue(reduce);
