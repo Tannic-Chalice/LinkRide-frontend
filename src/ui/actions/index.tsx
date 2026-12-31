@@ -9,6 +9,7 @@ import Lock from './Lock';
 import Mail from './Mail';
 import Pin from './Pin';
 import Tick from './Tick';
+import Wifi from './Wifi';
 
 // What each big icon does when its screen appears. The rest stay still.
 export const ACTIONS: Partial<Record<IconName, ComponentType<ActionProps>>> = {
@@ -19,6 +20,7 @@ export const ACTIONS: Partial<Record<IconName, ComponentType<ActionProps>>> = {
   mailBig: Mail,
   pinBig: Pin,
   bellBig: Bell,
+  wifiBig: Wifi,
 };
 
 const ActionIcon = ({name, color, loop}: ActionProps & {name: IconName}) => {
