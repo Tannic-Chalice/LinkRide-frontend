@@ -87,8 +87,9 @@ android {
         applicationId "com.frontend"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // The build on GitHub passes these, so each APK gets its own version.
+        versionCode((findProperty("appVersionCode") ?: "1").toInteger())
+        versionName(findProperty("appVersionName") ?: "1.0")
         manifestPlaceholders = [MAPS_API_KEY: localProperties.getProperty("MAPS_API_KEY", "")]
     }
     signingConfigs {

@@ -2,22 +2,23 @@ import {NativeModules} from 'react-native';
 
 import {clearAuthData, getAuthData, saveAuthData} from './storage';
 
-// The backend's address in release builds.
-const RELEASE_HOST = '192.168.29.109';
+// The hosted backend, used by release builds.
+const RELEASE_URL = 'https://linkride-backend.onrender.com';
 const TIMEOUT_MS = 30000;
 
 // In development the backend runs on the computer that serves the app's code,
 // so use that address. Over USB, also run: adb reverse tcp:8080 tcp:8080
-const getHost = () => {
+const getServerUrl = () => {
   if (!__DEV__) {
-    return RELEASE_HOST;
+    return RELEASE_URL;
   }
   const source = NativeModules.SourceCode;
   const url = source?.getConstants?.().scriptURL ?? source?.scriptURL;
-  return url?.match(/^https?:\/\/([^/:]+)/)?.[1] ?? RELEASE_HOST;
+  const host = url?.match(/^https?:\/\/([^/:]+)/)?.[1];
+  return host ? `http://${host}:8080` : RELEASE_URL;
 };
 
-const API_URL = `http://${getHost()}:8080/api/v1`;
+const API_URL = `${getServerUrl()}/api/v1`;
 
 let onSessionExpired = () => {};
 let onAccountPaused = () => {};
