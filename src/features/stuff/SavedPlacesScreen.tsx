@@ -106,6 +106,7 @@ export const DeletePlaceScreen = ({
     <Message
       color={colors.orange}
       icon="xBig"
+      action={false}
       title={`Delete\n${label}?`}
       body="You can add it again later."
       toast={toast}
