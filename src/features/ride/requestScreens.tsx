@@ -172,7 +172,7 @@ export const SeatConfirmedScreen = ({
   }
   if (!printed) {
     return (
-      <Screen color={colors.orange} scroll={false}>
+      <Screen color={colors.lime} scroll={false}>
         <Ticket
           from={pickupName(data)}
           to={data.dropLabel ?? data.ride.destinationName}

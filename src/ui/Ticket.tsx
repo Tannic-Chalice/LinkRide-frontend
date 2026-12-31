@@ -19,7 +19,7 @@ import {colors, fonts} from './theme';
 // How long it takes to print and be stamped.
 export const TICKET_MS = 4840;
 
-const PAPER = '#F5F3EE';
+const PAPER = colors.white;
 // The concept is a loop. This stops before the ticket flies away.
 const END = 0.88;
 const TOP = 176;
@@ -37,7 +37,6 @@ const fed = (t: number) => {
 const shake = (t: number) =>
   Math.sin(seg(t, 0.64, 0.72) * Math.PI * 6) * 9 * (1 - seg(t, 0.64, 0.72));
 const hit = (t: number) => seg(t, 0.6, 0.66);
-const burst = (t: number) => seg(t, 0.65, END);
 
 const TIMES = Array.from({length: 265}, (_, i) => (i / 264) * END);
 
@@ -52,13 +51,6 @@ const BARS = Array.from({length: 40}, (_, i) => 3 + ((i * 7) % 9)).reduce<
   const x = last ? last.x + last.width + 4 : 35;
   return x < 245 ? [...bars, {x, width}] : bars;
 }, []);
-
-const CONFETTI = Array.from({length: 26}, (_, i) => ({
-  angle: i * 2.4,
-  far: 90 + ((i * 37) % 150),
-  color: [colors.lime, colors.pink, colors.blue, PAPER][i % 4],
-  turn: i * 40,
-}));
 
 // Words centred in a box, shrunk if a place has a long name.
 const Words = ({
@@ -154,14 +146,14 @@ const Ticket = ({from, to, time, seats, onDone}: Props) => {
         ]}>
         <Animated.View
           style={[styles.heading, {opacity: follow(t => (t < 0.62 ? 1 : 0))}]}>
-          <Words top={0} width={390} size={30}>
-            Printing your pass
+          <Words top={0} width={390} size={38}>
+            Saving your seat
           </Words>
         </Animated.View>
         <Animated.View
           style={[styles.heading, {opacity: follow(t => (t < 0.62 ? 0 : 1))}]}>
-          <Words top={0} width={390} size={30}>
-            You have a seat
+          <Words top={0} width={390} size={38}>
+            You're in.
           </Words>
         </Animated.View>
 
@@ -188,7 +180,7 @@ const Ticket = ({from, to, time, seats, onDone}: Props) => {
               <Path
                 d="M140,150v34m-11,-11l11,11 11,-11"
                 fill="none"
-                stroke={colors.blue}
+                stroke={colors.ink}
                 strokeWidth={7}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -253,7 +245,7 @@ const Ticket = ({from, to, time, seats, onDone}: Props) => {
                   ],
                 },
               ]}>
-              <Words top={11} width={154} size={24}>
+              <Words top={11} width={154} size={24} color={colors.lime}>
                 SEAT SAVED
               </Words>
             </Animated.View>
@@ -273,36 +265,6 @@ const Ticket = ({from, to, time, seats, onDone}: Props) => {
           ]}
         />
 
-        {CONFETTI.map(({angle, far, color, turn}, i) => {
-          const reach = (t: number) => far * ease(Math.min(1, burst(t) * 1.6));
-          return (
-            <Animated.View
-              key={i}
-              style={[
-                styles.confetti,
-                {
-                  backgroundColor: color,
-                  opacity: follow(t =>
-                    burst(t) > 0 && burst(t) < 1
-                      ? 1 - seg(burst(t), 0.7, 1)
-                      : 0,
-                  ),
-                  transform: [
-                    {translateX: follow(t => Math.cos(angle) * reach(t))},
-                    {
-                      translateY: follow(
-                        t =>
-                          Math.sin(angle) * reach(t) +
-                          burst(t) * burst(t) * 220,
-                      ),
-                    },
-                    {rotate: degrees(t => turn + burst(t) * 500)},
-                  ],
-                },
-              ]}
-            />
-          );
-        })}
       </View>
     </Pressable>
   );
@@ -322,7 +284,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   spaced: {letterSpacing: 2},
-  heading: {position: 'absolute', top: 72, width: 390, height: 40},
+  heading: {position: 'absolute', top: 72, width: 390, height: 50},
   // The paper only shows once it is out of the slot.
   below: {
     position: 'absolute',
@@ -341,7 +303,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 5,
     borderColor: colors.ink,
-    backgroundColor: colors.lime,
+    backgroundColor: colors.ink,
   },
   machine: {
     position: 'absolute',
@@ -371,14 +333,6 @@ const styles = StyleSheet.create({
   },
   off: {backgroundColor: '#4A463F'},
   on: {backgroundColor: colors.lime},
-  confetti: {
-    position: 'absolute',
-    left: 248,
-    top: 471,
-    width: 11,
-    height: 17,
-    borderRadius: 3,
-  },
 });
 
 export default Ticket;
