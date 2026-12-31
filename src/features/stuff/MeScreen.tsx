@@ -35,7 +35,7 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
   }
   const {profile, college, car, places} = data;
   const [firstName, ...others] = profile.fullName.split(' ');
-  const initial = others.length ? `\n${others[others.length - 1][0]}.` : '';
+  const initial = others.length ? `${others[others.length - 1][0]}.` : '';
 
   const stat = (color: string, value: string, label: string) => (
     <View style={[styles.stat, {backgroundColor: color}]}>
@@ -77,10 +77,13 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
           on={colors.pink}
         />
       </View>
-      <Title size={68} style={styles.name}>
-        {firstName}
-        {initial}
-      </Title>
+      {/* Each on its own line, so a long name shrinks instead of breaking. */}
+      <View style={styles.name}>
+        <Title size={68} lines={1} minimumFontScale={0.3}>
+          {firstName}
+        </Title>
+        {!!initial && <Title size={68}>{initial}</Title>}
+      </View>
       <Txt size={15} weight="semibold" style={styles.rating}>
         {college.name}
         {profile.rating != null &&
