@@ -3,6 +3,7 @@ import {AccessibilityInfo, Animated} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 
 import Message from '../src/ui/Message';
+import RollingTitle, {rolled} from '../src/ui/RollingTitle';
 import {pop, useClock} from '../src/ui/motion';
 import {colors} from '../src/ui/theme';
 
@@ -64,6 +65,31 @@ it('lets the button be pressed while the screen is still arriving', async () => 
   );
   act(() => button.props.onPress());
   expect(onPress).toHaveBeenCalled();
+  act(() => tree.unmount());
+  jest.useRealTimers();
+});
+
+it('rolls digits and lands on the value', () => {
+  expect(rolled('8:10', 0)).not.toBe('8:10');
+  expect(rolled('₹500', 100)).toBe('₹500');
+  expect(rolled('4 min', 0)).toMatch(/^\d min$/);
+});
+
+it('ends on the newest number if it changes while rolling', async () => {
+  still.mockResolvedValue(false);
+  jest.useFakeTimers();
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => {
+    tree = renderer.create(<RollingTitle value="₹120" />);
+  });
+  await act(async () => {
+    tree.update(<RollingTitle value="₹240" />);
+  });
+  act(() => {
+    jest.advanceTimersByTime(2000);
+  });
+  const shown = tree.root.find(node => (node.type as unknown) === 'Text');
+  expect(shown.props.children).toBe('₹240');
   act(() => tree.unmount());
   jest.useRealTimers();
 });
