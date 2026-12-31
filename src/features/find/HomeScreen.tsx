@@ -19,6 +19,7 @@ import Avatar from '../../ui/Avatar';
 import {Button, RoundButton} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
 import {ChipRow} from '../../ui/RideRow';
+import RollingTitle from '../../ui/RollingTitle';
 import Screen from '../../ui/Screen';
 import Segments from '../../ui/Segments';
 import {Title, Txt} from '../../ui/Text';
@@ -178,9 +179,13 @@ const RidesHome = ({
                 destination: search!.destination,
               })
             }>
-            <Title size={160} color={lit} lines={1} style={styles.time}>
-              {clock(next.pickupTime)}
-            </Title>
+            <RollingTitle
+              value={clock(next.pickupTime)}
+              size={160}
+              color={lit}
+              lines={1}
+              style={styles.time}
+            />
           </Pressable>
           <View style={styles.person}>
             <Avatar name={next.driverName} size={60} />
