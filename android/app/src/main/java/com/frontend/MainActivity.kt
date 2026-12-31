@@ -60,6 +60,6 @@ class MainActivity : ReactActivity() {
 
   private companion object {
     // How long loader_open takes, see tools/make-loaders.js.
-    const val SPLASH_MS = 1600L
+    const val SPLASH_MS = 2200L
   }
 }
