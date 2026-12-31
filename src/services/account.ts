@@ -1,4 +1,5 @@
 import {request} from './api';
+import {getAuthData} from './storage';
 import {Place} from './places';
 
 export type Profile = {
@@ -30,12 +31,17 @@ export type College = {
   riderCostPerKm: number;
 };
 
-let college: College | undefined;
+let college: {askedBy: string; value: College} | undefined;
 
-// The college never changes while the app is open, so ask only once.
+// The answer depends on who is asking, so ask once for each person.
 export const getCollege = async (): Promise<College> => {
-  college = college ?? (await request<College>('/college', {signedIn: false}));
-  return college;
+  const askedBy: string = (await getAuthData())?.user?.id ?? '';
+  if (college && college.askedBy === askedBy) {
+    return college.value;
+  }
+  const value = await request<College>('/college');
+  college = {askedBy, value};
+  return value;
 };
 
 export type ReportReason =

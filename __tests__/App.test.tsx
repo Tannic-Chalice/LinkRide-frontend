@@ -63,10 +63,16 @@ it('signs up only with a college address, then asks to confirm it', async () => 
 
   await type('College email', 'chirag@rvce.edu.in');
   await press('Create account');
+  expect(text()).toContain('Accept the terms to create your account.');
+  expect(called('POST', '/auth/signup')).toHaveLength(0);
+
+  await press('I accept the terms and privacy notice');
+  await press('Create account');
   expect(called('POST', '/auth/signup')[0].body).toMatchObject({
     name: 'Chirag H',
     phone: '+919876543210',
     email: 'chirag@rvce.edu.in',
+    acceptedTermsVersion: '1',
   });
   expect(text()).toContain('Check your\nemail');
 });

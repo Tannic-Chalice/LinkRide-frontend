@@ -195,6 +195,8 @@ export const signupAPI = async (
         email: email.trim(),
         password,
         confirmPassword,
+        // The screen only calls this once the box is ticked.
+        acceptedTermsVersion: '1',
       },
       signedIn: false,
     }),
