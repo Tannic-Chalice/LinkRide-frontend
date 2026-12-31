@@ -5,6 +5,7 @@ import {ScreenProps} from '../../navigation/routes';
 import {ApiError} from '../../services/api';
 import {rateBooking} from '../../services/rides';
 import Avatar from '../../ui/Avatar';
+import Bounce from '../../ui/Bounce';
 import {Button, Link} from '../../ui/Button';
 import {TagChip} from '../../ui/Fields';
 import Icon from '../../ui/Icon';
@@ -91,7 +92,9 @@ const RateScreen = ({navigation, route}: ScreenProps<'Rate'>) => {
             accessibilityLabel={plural(value, 'star')}
             accessibilityState={{selected: value === stars}}
             onPress={() => setStars(value)}>
-            <Icon name={value <= stars ? 'star' : 'starOutline'} />
+            <Bounce when={value <= stars} from={0.4} delay={(value - 1) * 60}>
+              <Icon name={value <= stars ? 'star' : 'starOutline'} />
+            </Bounce>
           </Pressable>
         ))}
       </View>
