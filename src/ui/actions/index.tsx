@@ -5,6 +5,7 @@ import {ActionProps} from './shared';
 import Clock from './Clock';
 import Cross from './Cross';
 import Lock from './Lock';
+import Mail from './Mail';
 import Tick from './Tick';
 
 // What each big icon does when its screen appears. The rest stay still.
@@ -13,6 +14,7 @@ export const ACTIONS: Partial<Record<IconName, ComponentType<ActionProps>>> = {
   xBig: Cross,
   lockBig: Lock,
   clockBig: Clock,
+  mailBig: Mail,
 };
 
 const ActionIcon = ({name, color, loop}: ActionProps & {name: IconName}) => {
