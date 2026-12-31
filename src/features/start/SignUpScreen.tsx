@@ -131,6 +131,11 @@ const SignUpScreen = ({navigation}: ScreenProps<'SignUp'>) => {
             {accepted ? '☑' : '☐'}  I accept the terms and privacy notice
           </Txt>
         </Pressable>
+        <Link
+          label="Read the terms"
+          color={colors.white}
+          onPress={() => navigation.navigate('Terms')}
+        />
       </Stack>
     </Screen>
   );

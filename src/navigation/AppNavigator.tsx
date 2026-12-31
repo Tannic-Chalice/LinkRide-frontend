@@ -73,6 +73,7 @@ import {
   ResetSentScreen,
 } from '../features/start/messages';
 import SignUpScreen from '../features/start/SignUpScreen';
+import TermsScreen from '../features/start/TermsScreen';
 import WelcomeScreen from '../features/start/WelcomeScreen';
 import EditPlaceScreen from '../features/stuff/EditPlaceScreen';
 import MeScreen from '../features/stuff/MeScreen';
@@ -137,7 +138,7 @@ const AppNavigator = () => {
   }, []);
 
   if (!initialState) {
-    return <View style={{flex: 1, backgroundColor: colors.ink}} />;
+    return <View style={{flex: 1, backgroundColor: colors.blue}} />;
   }
   const tab = {animation: 'none'} as const;
   return (
@@ -149,6 +150,7 @@ const AppNavigator = () => {
         screenOptions={{headerShown: false, animation: 'slide_from_right'}}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
+        <Stack.Screen name="Terms" component={TermsScreen} />
         <Stack.Screen name="CheckEmail" component={CheckEmailScreen} />
         <Stack.Screen name="EmailResent" component={EmailResentScreen} />
         <Stack.Screen name="LogIn" component={LogInScreen} />
