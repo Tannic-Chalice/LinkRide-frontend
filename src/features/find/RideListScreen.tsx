@@ -8,6 +8,7 @@ import {searchRides} from '../../services/rides';
 import {openOfferRide} from '../../state/offer';
 import Avatar from '../../ui/Avatar';
 import {Button} from '../../ui/Button';
+import {Rise} from '../../ui/Enter';
 import Icon from '../../ui/Icon';
 import {Loading, Problem} from '../../ui/Message';
 import Screen from '../../ui/Screen';
@@ -77,35 +78,38 @@ const RideListScreen = ({navigation, route}: ScreenProps<'RideList'>) => {
         const color = CARD_COLORS[index % CARD_COLORS.length];
         const text = textOn(color);
         return (
-          <Pressable
-            key={match.rideId}
-            accessibilityRole="button"
-            accessibilityLabel={`${clock(match.pickupTime)}, ${
-              match.driverName
-            }, ${money(match.fareEstimate)}`}
-            onPress={() => navigation.navigate('RideDetails', {match, search})}
-            style={[styles.card, {backgroundColor: color}]}>
-            <View style={styles.cardTop}>
-              <Title size={40} color={text}>
-                {clock(match.pickupTime)}
-              </Title>
-              <Title size={26} color={text}>
-                {money(match.fareEstimate)}
-              </Title>
-            </View>
-            <View style={styles.person}>
-              <Avatar name={match.driverName} size={34} />
-              <View>
-                <Txt size={14} weight="semibold" color={text}>
-                  {match.driverName}
-                </Txt>
-                <Txt size={12} color={text}>
-                  {walk(match.walkToPickupMeters)} ·{' '}
-                  {plural(match.availableSeats, 'seat')}
-                </Txt>
+          <Rise key={match.rideId} delay={Math.min(index, 6) * 90}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${clock(match.pickupTime)}, ${
+                match.driverName
+              }, ${money(match.fareEstimate)}`}
+              onPress={() =>
+                navigation.navigate('RideDetails', {match, search})
+              }
+              style={[styles.card, {backgroundColor: color}]}>
+              <View style={styles.cardTop}>
+                <Title size={40} color={text}>
+                  {clock(match.pickupTime)}
+                </Title>
+                <Title size={26} color={text}>
+                  {money(match.fareEstimate)}
+                </Title>
               </View>
-            </View>
-          </Pressable>
+              <View style={styles.person}>
+                <Avatar name={match.driverName} size={34} />
+                <View>
+                  <Txt size={14} weight="semibold" color={text}>
+                    {match.driverName}
+                  </Txt>
+                  <Txt size={12} color={text}>
+                    {walk(match.walkToPickupMeters)} ·{' '}
+                    {plural(match.availableSeats, 'seat')}
+                  </Txt>
+                </View>
+              </View>
+            </Pressable>
+          </Rise>
         );
       })}
     </Screen>
