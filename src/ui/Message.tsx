@@ -1,11 +1,10 @@
-import React, {ReactNode} from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {ReactNode, useEffect, useState} from 'react';
+import {Animated, StyleSheet, View} from 'react-native';
 
 import {ApiError} from '../services/api';
 import Avatar from './Avatar';
 import {Button, Link} from './Button';
 import Icon, {IconName} from './Icon';
-import Loader from './Loader';
 import Screen from './Screen';
 import {Title, Txt} from './Text';
 import {colors, textOn} from './theme';
@@ -152,14 +151,56 @@ export const Problem = ({
     />
   );
 
-export const Loading = () => (
-  <Screen color={colors.ink} scroll={false}>
-    <Loader
-      animation="loading"
-      style={StyleSheet.absoluteFill}
-      accessibilityRole="progressbar"
-      accessibilityLabel="Loading"
+// Each dot hops a beat after the one before it.
+const Dot = ({color, index}: {color: string; index: number}) => {
+  const [hop] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const move = (toValue: number) =>
+      Animated.timing(hop, {toValue, duration: 260, useNativeDriver: true});
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(index * 140),
+        move(-18),
+        move(0),
+        Animated.delay((2 - index) * 140 + 240),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [hop, index]);
+  return (
+    <Animated.View
+      style={[
+        styles.dot,
+        {backgroundColor: color, transform: [{translateY: hop}]},
+      ]}
     />
+  );
+};
+
+export const Loading = ({title = 'One\nmoment'}: {title?: string}) => (
+  <Screen color={colors.blue}>
+    <View style={styles.loading}>
+      <View style={styles.dots}>
+        {[colors.lime, colors.pink, colors.orange].map((dot, index) => (
+          <Dot key={dot} color={dot} index={index} />
+        ))}
+      </View>
+      <Title color={colors.white} center style={styles.title}>
+        {title}
+      </Title>
+      <View style={styles.skeletons}>
+        {[0.16, 0.13, 0.1].map(opacity => (
+          <View
+            key={opacity}
+            style={[
+              styles.skeleton,
+              {backgroundColor: `rgba(255, 255, 255, ${opacity})`},
+            ]}
+          />
+        ))}
+      </View>
+    </View>
   </Screen>
 );
 
@@ -177,6 +218,11 @@ const styles = StyleSheet.create({
   title: {marginTop: 48},
   text: {marginTop: 24, maxWidth: 300},
   link: {minHeight: 36},
+  loading: {flex: 1, paddingTop: 230},
+  dots: {flexDirection: 'row', justifyContent: 'center', gap: 12},
+  dot: {width: 32, height: 32, borderRadius: 16},
+  skeletons: {marginTop: 56, gap: 12},
+  skeleton: {height: 76, borderRadius: 28},
 });
 
 export default Message;

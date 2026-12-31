@@ -20,7 +20,7 @@ class MainActivity : ReactActivity() {
     super.onCreate(savedInstanceState)
     splash =
         LoaderView(this).also {
-          it.play("open")
+          it.play()
           // Stops touches reaching the screen underneath.
           it.isClickable = true
           addContentView(it, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -60,6 +60,6 @@ class MainActivity : ReactActivity() {
 
   private companion object {
     // How long loader_open takes, see tools/make-loaders.js.
-    const val SPLASH_MS = 2400L
+    const val SPLASH_MS = 1600L
   }
 }
