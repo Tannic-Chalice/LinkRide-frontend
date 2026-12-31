@@ -37,3 +37,28 @@ export const Rise = ({delay, style, children}: Props) => {
     </Animated.View>
   );
 };
+
+// Comes in from `x`, `y` away and settles with a small overshoot.
+export const Slide = ({
+  x,
+  y,
+  delay,
+  style,
+  children,
+}: Props & {x: number; y: number}) => {
+  const clock = useClock(600, {delay});
+  return (
+    <Animated.View
+      style={[
+        style,
+        {
+          transform: [
+            {translateX: follow(clock, t => x * (1 - pop(t)))},
+            {translateY: follow(clock, t => y * (1 - pop(t)))},
+          ],
+        },
+      ]}>
+      {children}
+    </Animated.View>
+  );
+};
