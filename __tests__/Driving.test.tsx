@@ -5,6 +5,7 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {
   allowLocation,
   closeApp,
+  findAll,
   openLoggedIn,
   press,
   reset,
@@ -55,7 +56,7 @@ describe('sharing the drive in the background', () => {
     expect(sharing.stop).toHaveBeenCalled();
   });
 
-  it('stops when a ride ends with the screen still underneath', async () => {
+  it('leaves no driving screen to go back to after the ride', async () => {
     await drive('NO_SHOW');
     // From Home, the trip opens without the driver's home beneath it.
     await press('Back');
@@ -64,6 +65,7 @@ describe('sharing the drive in the background', () => {
     sharing.stop.mockClear();
     await press('End ride');
     expect(sharing.stop).toHaveBeenCalled();
+    expect(findAll('End ride', 'onPress')).toHaveLength(0);
   });
 
   it('does not start when location is refused', async () => {

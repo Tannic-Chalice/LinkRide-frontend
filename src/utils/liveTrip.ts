@@ -15,6 +15,26 @@ export type TripTarget =
     }
   | {name: 'InRide' | 'OnTheWay' | 'Arrived'; params: {bookingId: string}};
 
+const DRIVER_TRIPS = ['Driving', 'CollectPayment', 'TripDetails'];
+
+export const isDriverTrip = (trip: TripTarget) =>
+  DRIVER_TRIPS.includes(trip.name);
+
+// Goes to a trip from Home or the driver's home. A drive keeps the driver's home
+// beneath it, which is where ending the ride returns to.
+export const goToTrip = (
+  navigate: unknown,
+  here: 'Home' | 'DriverHome',
+  trip: TripTarget,
+) => {
+  // TypeScript cannot match a name chosen elsewhere to its params.
+  const go = navigate as (name: string, params?: object) => void;
+  if (here === 'Home' && isDriverTrip(trip)) {
+    go('DriverHome');
+  }
+  go(trip.name, trip.params);
+};
+
 const MINUTE = 60000;
 const SOON = 30 * MINUTE;
 // A ride that has not started an hour after its time is not happening.

@@ -86,6 +86,17 @@ describe('the map', () => {
       .findAll(n => (n.type as unknown) === 'View' && n.props.strokeColor)
       .map(n => n.props.coordinates.length);
 
+  it('keeps the streets around in view when the car reaches the stop', async () => {
+    await draw({car: line[1], next: line[1]});
+    const points = fitted() as typeof line;
+    const latitudes = points.map(p => p.latitude);
+    const longitudes = points.map(p => p.longitude);
+    const span = (values: number[]) =>
+      Math.max(...values) - Math.min(...values);
+    expect(span(latitudes)).toBeGreaterThanOrEqual(0.0029);
+    expect(span(longitudes)).toBeGreaterThanOrEqual(0.0029);
+  });
+
   it('draws the whole route once', async () => {
     await draw({polyline: POLYLINE});
     expect(lines()).toEqual([3]);

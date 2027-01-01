@@ -10,6 +10,27 @@ import CarMarker from './CarMarker';
 import {mapStyle} from './mapStyle';
 import {colors} from './theme';
 
+// Roughly 300 metres. Any tighter and the map shows a blank patch of road.
+const MIN_SPAN = 0.003;
+
+// Points to fit on screen, widened when they are all in one spot.
+const roomy = (points: LatLng[]): LatLng[] => {
+  const latitudes = points.map(({latitude}) => latitude);
+  const longitudes = points.map(({longitude}) => longitude);
+  const [south, north] = [Math.min(...latitudes), Math.max(...latitudes)];
+  const [west, east] = [Math.min(...longitudes), Math.max(...longitudes)];
+  if (north - south >= MIN_SPAN || east - west >= MIN_SPAN) {
+    return points;
+  }
+  const latitude = (south + north) / 2;
+  const longitude = (west + east) / 2;
+  return [
+    ...points,
+    {latitude: latitude - MIN_SPAN / 2, longitude: longitude - MIN_SPAN / 2},
+    {latitude: latitude + MIN_SPAN / 2, longitude: longitude + MIN_SPAN / 2},
+  ];
+};
+
 // The route of a ride, with its stops and the car.
 const RideMap = ({
   polyline,
@@ -49,7 +70,7 @@ const RideMap = ({
     .join('|');
   useEffect(() => {
     if (ready && !panned) {
-      map.current?.fitToCoordinates(view, {
+      map.current?.fitToCoordinates(roomy(view), {
         edgePadding: {top: 110, right: 50, bottom: 50, left: 50},
         animated: !!car,
       });

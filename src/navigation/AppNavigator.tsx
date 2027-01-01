@@ -110,7 +110,12 @@ import {loadMode} from '../state/mode';
 import {hideSplash} from '../ui/Loader';
 import {colors} from '../ui/theme';
 import {Routes} from './routes';
-import {findLiveTrip, TripTarget} from '../utils/liveTrip';
+import {
+  findLiveTrip,
+  goToTrip,
+  isDriverTrip,
+  TripTarget,
+} from '../utils/liveTrip';
 
 const Stack = createNativeStackNavigator<Routes>();
 const navigationRef = createNavigationContainerRef<Routes>();
@@ -124,15 +129,11 @@ const startOver = (name: 'LogIn' | 'AccountPaused') => {
 // Opening never waits longer than this to learn of a live trip.
 const TRIP_WAIT_MS = 2000;
 
-const DRIVER_TRIPS = ['Driving', 'CollectPayment', 'TripDetails'];
-
 // Home stays underneath a trip, so that Back always gets out of it.
 const stack = (driving: boolean, trip?: TripTarget): InitialState => {
   const routes: InitialState['routes'] = [
     {name: 'Home'},
-    ...(driving || (trip && DRIVER_TRIPS.includes(trip.name))
-      ? [{name: 'DriverHome'}]
-      : []),
+    ...(driving || (trip && isDriverTrip(trip)) ? [{name: 'DriverHome'}] : []),
     ...(trip ? [trip] : []),
   ];
   return {index: routes.length - 1, routes};
@@ -147,15 +148,7 @@ const openTrip = (trip: TripTarget | undefined) => {
   if (here !== 'Home' && here !== 'DriverHome') {
     return;
   }
-  // TypeScript cannot match a name chosen elsewhere to its params.
-  const go = navigationRef.navigate as unknown as (
-    name: string,
-    params?: object,
-  ) => void;
-  if (here === 'Home' && DRIVER_TRIPS.includes(trip.name)) {
-    go('DriverHome');
-  }
-  go(trip.name, trip.params);
+  goToTrip(navigationRef.navigate, here, trip);
 };
 
 // Someone who is logged in goes straight to their live trip, or else to the side
