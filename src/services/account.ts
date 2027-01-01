@@ -1,4 +1,4 @@
-import {request} from './api';
+import {ApiError, request} from './api';
 import {getAuthData} from './storage';
 import {Place} from './places';
 
@@ -28,6 +28,25 @@ export const logOutEverywhere = () =>
 
 export const deleteAccount = (password: string) =>
   request<void>('/account', {method: 'DELETE', body: {password}});
+
+export type TrustedContact = {name: string; phone: string};
+
+const CONTACT = '/safety/trusted-contact';
+
+// Null when none is saved, which the server answers with 404.
+export const getTrustedContact = () =>
+  request<TrustedContact>(CONTACT).catch(error => {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  });
+
+export const saveTrustedContact = (contact: TrustedContact) =>
+  request<void>(CONTACT, {method: 'PUT', body: contact});
+
+export const removeTrustedContact = () =>
+  request<void>(CONTACT, {method: 'DELETE'});
 
 export type College = {
   name: string;

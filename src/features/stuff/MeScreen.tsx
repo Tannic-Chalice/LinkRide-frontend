@@ -110,6 +110,9 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
         {item('My details', 'Phone, email, gender', () =>
           navigation.navigate('MyDetails'),
         )}
+        {item('Trusted contact', 'Someone to reach in an emergency', () =>
+          navigation.navigate('TrustedContact'),
+        )}
         {item(
           'My car',
           !car

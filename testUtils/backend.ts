@@ -78,6 +78,7 @@ export const booking = (
 });
 
 const newState = () => ({
+  contact: null as {name: string; phone: string} | null,
   profile: {
     id: 'u-1',
     fullName: 'Chirag H',
@@ -208,6 +209,16 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
         ? [204]
         : [400, {message: 'That password is not right'}];
     case 'POST /account/logout-all':
+      return [204];
+    case 'GET /safety/trusted-contact':
+      return state.contact
+        ? [200, state.contact]
+        : [404, {message: 'No trusted contact set'}];
+    case 'PUT /safety/trusted-contact':
+      state.contact = body;
+      return [204];
+    case 'DELETE /safety/trusted-contact':
+      state.contact = null;
       return [204];
     case 'GET /users/me':
       return [200, state.profile];
