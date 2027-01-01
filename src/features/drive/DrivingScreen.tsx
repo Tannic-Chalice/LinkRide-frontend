@@ -1,6 +1,5 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Alert, AppState, Linking, StyleSheet} from 'react-native';
-import {useFocusEffect} from '@react-navigation/native';
 
 import {ScreenProps} from '../../navigation/routes';
 import {
@@ -15,6 +14,7 @@ import {
   sendLocation,
   Tracking,
 } from '../../services/rides';
+import {startSharing, stopSharing} from '../../services/tripSharing';
 import {Button, Link, Pill} from '../../ui/Button';
 import MapScreen from '../../ui/MapScreen';
 import Message, {Loading, Problem} from '../../ui/Message';
@@ -33,52 +33,58 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
   const [tracking, setTracking] = useState<Tracking>();
   const [off, setOff] = useState(false);
   const lastSent = useRef(0);
+  const [ended, setEnded] = useState(false);
+  const over = ended || (!!data && data.ride.status !== 'IN_PROGRESS');
   const {toast, busy, run} = useAction();
 
-  // Riders follow the car, so send where it is while this screen is open.
-  useFocusEffect(
-    useCallback(() => {
-      if (off) {
+  // Riders follow the car, so send where it is for as long as this screen is
+  // open, including underneath another screen or behind Google Maps.
+  useEffect(() => {
+    if (off || over) {
+      return;
+    }
+    let stop = () => {};
+    let left = false;
+    (async () => {
+      if (!(await hasLocationPermission()) && !(await askForLocation())) {
+        return setOff(true);
+      }
+      if (left) {
         return;
       }
-      let stop = () => {};
-      let left = false;
-      (async () => {
-        if (!(await hasLocationPermission()) && !(await askForLocation())) {
-          return setOff(true);
-        }
-        if (left) {
-          return;
-        }
-        stop = watchPosition(
-          async next => {
-            setPosition(next);
-            if (Date.now() - lastSent.current < SEND_EVERY_MS) {
-              return;
-            }
-            lastSent.current = Date.now();
-            try {
-              setTracking(
-                await sendLocation(
-                  rideId,
-                  next.latitude,
-                  next.longitude,
-                  next.time,
-                ),
-              );
-            } catch {
-              // The next position is sent in a few seconds anyway.
-            }
-          },
-          () => setOff(true),
-        );
-      })();
-      return () => {
-        left = true;
-        stop();
+      startSharing();
+      const unwatch = watchPosition(
+        async next => {
+          setPosition(next);
+          if (Date.now() - lastSent.current < SEND_EVERY_MS) {
+            return;
+          }
+          lastSent.current = Date.now();
+          try {
+            setTracking(
+              await sendLocation(
+                rideId,
+                next.latitude,
+                next.longitude,
+                next.time,
+              ),
+            );
+          } catch {
+            // The next position is sent in a few seconds anyway.
+          }
+        },
+        () => setOff(true),
+      );
+      stop = () => {
+        unwatch();
+        stopSharing();
       };
-    }, [off, rideId]),
-  );
+    })();
+    return () => {
+      left = true;
+      stop();
+    };
+  }, [off, over, rideId]);
 
   // Look again once the driver comes back from the phone's settings.
   useEffect(() => {
@@ -145,6 +151,7 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
   const end = () =>
     run(async () => {
       await completeRide(rideId);
+      setEnded(true);
       if (aboard.length) {
         navigation.replace('CollectPayment', {rideId});
       } else {
