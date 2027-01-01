@@ -76,8 +76,11 @@ const ArrivedScreen = ({navigation, route}: ScreenProps<'Arrived'>) => {
           />
         </>
       }>
-      <Title size={88} style={styles.title}>
-        {'You’re\nthere.'}
+      {/* Smaller while money is owed, so the ID box stays above the buttons. */}
+      <Title
+        size={paid ? 88 : 48}
+        style={paid ? styles.title : styles.titleOwed}>
+        {paid ? 'You’re\nthere.' : 'You’re there.'}
       </Title>
       {disputed && (
         <Txt size={15} weight="semibold" style={styles.notice}>
@@ -85,12 +88,12 @@ const ArrivedScreen = ({navigation, route}: ScreenProps<'Arrived'>) => {
           then tell us again.
         </Txt>
       )}
-      <View style={styles.card}>
-        <Avatar name={name} userId={data.ride.driverId} size={72} />
+      <View style={[styles.card, !paid && styles.cardOwed]}>
+        <Avatar name={name} userId={data.ride.driverId} size={paid ? 72 : 52} />
         <Txt size={18} weight="semibold">
           {paid ? `You paid ${first(name)}` : `Pay ${first(name)}`}
         </Txt>
-        <Title size={96} lines={1}>
+        <Title size={paid ? 96 : 68} lines={1}>
           {money(data.fareEstimate)}
         </Title>
         <Txt size={13} color={colors.muted}>
@@ -115,6 +118,7 @@ const ArrivedScreen = ({navigation, route}: ScreenProps<'Arrived'>) => {
 const styles = StyleSheet.create({
   title: {marginTop: 50, marginLeft: 4},
   notice: {marginTop: 20, marginLeft: 4},
+  titleOwed: {marginTop: 8, marginLeft: 4},
   reference: {marginTop: 12},
   card: {
     minHeight: 300,
@@ -126,6 +130,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: colors.white,
   },
+  cardOwed: {minHeight: 0, marginTop: 16, padding: 14, gap: 4},
 });
 
 export default ArrivedScreen;

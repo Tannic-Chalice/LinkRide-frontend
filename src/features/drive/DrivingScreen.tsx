@@ -212,7 +212,8 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
   return (
     <MapScreen
       color={colors.ink}
-      top={526}
+      // Tall enough that Report a problem stays on screen.
+      top={waitingFor ? 420 : 466}
       polyline={ride.routePolyline}
       stops={[...todo.map(({at}) => at), ride.destination]}
       car={position}
