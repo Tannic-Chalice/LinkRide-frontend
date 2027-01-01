@@ -184,6 +184,7 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
       polyline={ride.routePolyline}
       stops={[ride.pickup, ride.destination]}
       car={position}
+      next={ride.destination}
       back
       toast={toast}
       right={

@@ -1,9 +1,13 @@
-import React, {useMemo, useRef} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import MapView, {Marker, Polyline, PROVIDER_GOOGLE} from 'react-native-maps';
 
+import {hasLocationPermission} from '../services/location';
 import {decodePolyline, LatLng} from '../utils/polyline';
+import {segment} from '../utils/route';
+import {Button} from './Button';
 import CarMarker from './CarMarker';
+import {mapStyle} from './mapStyle';
 import {colors} from './theme';
 
 // The route of a ride, with its stops and the car.
@@ -11,11 +15,17 @@ const RideMap = ({
   polyline,
   stops,
   car,
+  next,
+  own,
   bottom,
 }: {
   polyline?: string | null;
   stops: LatLng[];
   car?: LatLng;
+  // Where the car is heading now. With a car, the camera keeps both in view.
+  next?: LatLng;
+  // Where this rider gets in and out. The rest of the route is drawn faintly.
+  own?: [LatLng, LatLng];
   // How much of the map the sheet in front of it covers.
   bottom: number;
 }) => {
@@ -24,24 +34,56 @@ const RideMap = ({
     () => (polyline ? decodePolyline(polyline) : []),
     [polyline],
   );
-  const fit = () =>
-    map.current?.fitToCoordinates([...route, ...stops], {
-      edgePadding: {top: 110, right: 50, bottom: 50, left: 50},
-      animated: false,
-    });
-  return (
+  const solid = own ? segment(route, ...own) : route;
+  const [ready, setReady] = useState(false);
+  // Moved by hand, so leave the camera where it is.
+  const [panned, setPanned] = useState(false);
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    hasLocationPermission().then(setAllowed);
+  }, []);
+
+  const view = car && next ? [car, next] : [...route, ...stops];
+  const where = view
+    .map(({latitude, longitude}) => `${latitude},${longitude}`)
+    .join('|');
+  useEffect(() => {
+    if (ready && !panned) {
+      map.current?.fitToCoordinates(view, {
+        edgePadding: {top: 110, right: 50, bottom: 50, left: 50},
+        animated: !!car,
+      });
+    }
+    // Only when what should be in view changes, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [where, ready, panned]);
+
+  const drawn = (
     <MapView
       ref={map}
       provider={PROVIDER_GOOGLE}
       style={StyleSheet.absoluteFill}
       mapPadding={{top: 0, right: 0, bottom, left: 0}}
-      onMapReady={fit}
+      onMapReady={() => setReady(true)}
+      onPanDrag={() => setPanned(true)}
+      // Zooming by hand counts too.
+      onRegionChangeComplete={(_, details) => {
+        if (details?.isGesture) {
+          setPanned(true);
+        }
+      }}
+      customMapStyle={mapStyle}
+      showsUserLocation={allowed}
+      showsMyLocationButton={false}
       toolbarEnabled={false}
       showsCompass={false}
       initialRegion={{...stops[0], latitudeDelta: 0.1, longitudeDelta: 0.1}}>
-      {route.length > 0 && (
+      {own && route.length > 0 && (
+        <Polyline coordinates={route} strokeColor={FAINT} strokeWidth={6} />
+      )}
+      {solid.length > 0 && (
         <Polyline
-          coordinates={route}
+          coordinates={solid}
           strokeColor={colors.blue}
           strokeWidth={6}
         />
@@ -58,7 +100,25 @@ const RideMap = ({
       {car && <CarMarker car={car} />}
     </MapView>
   );
+
+  return (
+    <>
+      {drawn}
+      {panned && (
+        <Button
+          label="Recentre"
+          height={44}
+          color={colors.white}
+          textColor={colors.ink}
+          style={[styles.recentre, {bottom: bottom + 48}]}
+          onPress={() => setPanned(false)}
+        />
+      )}
+    </>
+  );
 };
+
+const FAINT = 'rgba(36, 49, 245, 0.25)';
 
 const styles = StyleSheet.create({
   stop: {
@@ -70,6 +130,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   end: {borderRadius: 4, backgroundColor: colors.orange},
+  recentre: {position: 'absolute', right: 20, paddingHorizontal: 20},
 });
 
 export default RideMap;

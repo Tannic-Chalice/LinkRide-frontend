@@ -66,16 +66,17 @@ const InRideScreen = ({navigation, route}: ScreenProps<'InRide'>) => {
     return <Loading />;
   }
   const {ride} = data;
+  const from = {latitude: data.pickupLat, longitude: data.pickupLng};
+  const to = {latitude: data.dropLat, longitude: data.dropLng};
   return (
     <MapScreen
       color={colors.lime}
       top={488}
       back
       polyline={ride.routePolyline}
-      stops={[
-        {latitude: data.pickupLat, longitude: data.pickupLng},
-        {latitude: data.dropLat, longitude: data.dropLng},
-      ]}
+      stops={[from, to]}
+      own={[from, to]}
+      next={to}
       car={
         live?.tracking && {
           latitude: live.tracking.lastLatitude,

@@ -16,6 +16,8 @@ const MapScreen = ({
   polyline,
   stops,
   car,
+  next,
+  own,
   back,
   right,
   tab,
@@ -28,6 +30,8 @@ const MapScreen = ({
   polyline?: string | null;
   stops: LatLng[];
   car?: LatLng;
+  next?: LatLng;
+  own?: [LatLng, LatLng];
   back?: boolean;
   right?: ReactNode;
   tab?: Tab;
@@ -52,6 +56,8 @@ const MapScreen = ({
             polyline={polyline}
             stops={stops}
             car={car}
+            next={next}
+            own={own}
             bottom={sheet - 36}
           />
         ) : (
