@@ -133,19 +133,51 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
 
   const {ride, riders} = data;
   const aboard = riders.filter(({status}) => status === 'CHECKED_IN');
-  const stops = (tracking?.passengerEtas ?? [])
-    .map(eta => ({
-      ...eta,
-      booking: riders.find(({bookingId}) => bookingId === eta.bookingId),
-    }))
-    .filter(
-      ({booking, stop}) =>
-        booking && (stop === 'PICKUP') === (booking.status === 'ACCEPTED'),
-    )
-    .sort((a, b) => a.eta.localeCompare(b.eta));
-  const next = stops[0];
-  const pickup = next?.stop === 'PICKUP' ? next.booking : undefined;
+  // Where the car still has to go for each rider: to collect them, or to drop
+  // them. In the server's order once it has one, collections first until then.
+  const etas = (tracking?.passengerEtas ?? []).filter(({bookingId, stop}) =>
+    riders.some(
+      rider =>
+        rider.bookingId === bookingId &&
+        (stop === 'PICKUP') === (rider.status === 'ACCEPTED'),
+    ),
+  );
+  const order = [...etas]
+    .sort((a, b) => a.eta.localeCompare(b.eta))
+    .map(({bookingId}) => bookingId);
+  const place = (bookingId: string) => {
+    const index = order.indexOf(bookingId);
+    return index < 0 ? order.length : index;
+  };
+  const todo = [
+    ...riders.filter(({status}) => status === 'ACCEPTED'),
+    ...aboard,
+  ]
+    .sort((a, b) => place(a.bookingId) - place(b.bookingId))
+    .map(rider => ({
+      rider,
+      at:
+        rider.status === 'ACCEPTED'
+          ? {latitude: rider.pickupLat, longitude: rider.pickupLng}
+          : {latitude: rider.dropLat, longitude: rider.dropLng},
+    }));
+  const next = todo[0];
+  const heading = next?.at ?? ride.destination;
+  const eta = etas.find(({bookingId}) => bookingId === next?.rider.bookingId);
+  const pickup = next?.rider.status === 'ACCEPTED' ? next.rider : undefined;
+  // Someone still to be collected can be marked absent even before their turn.
   const waitingFor = pickup ?? riders.find(({status}) => status === 'ACCEPTED');
+  const navigate = () =>
+    run(async () => {
+      const to = `${heading.latitude},${heading.longitude}`;
+      try {
+        await Linking.openURL(`google.navigation:q=${to}`);
+      } catch {
+        await Linking.openURL(
+          `https://www.google.com/maps/dir/?api=1&destination=${to}`,
+        );
+      }
+    });
   const names = list(aboard.map(({passengerName}) => first(passengerName)));
 
   const end = () =>
@@ -182,9 +214,9 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
       color={colors.ink}
       top={526}
       polyline={ride.routePolyline}
-      stops={[ride.pickup, ride.destination]}
+      stops={[...todo.map(({at}) => at), ride.destination]}
       car={position}
-      next={ride.destination}
+      next={heading}
       back
       toast={toast}
       right={
@@ -201,10 +233,10 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
       <Title size={52} color={colors.lime} lines={1} style={styles.title}>
         {pickup
           ? first(pickup.passengerName)
-          : next?.booking?.dropLabel ?? ride.destination.name}
+          : next?.rider.dropLabel ?? ride.destination.name}
       </Title>
       <Txt size={15} color={colors.white}>
-        {[next && `${minutesUntil(next.eta)} min`, names && `with ${names}`]
+        {[eta && `${minutesUntil(eta.eta)} min`, names && `with ${names}`]
           .filter(Boolean)
           .join(', ') || 'On your own for now'}
       </Txt>
@@ -221,6 +253,13 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
           }
         />
       )}
+      <Button
+        label="Navigate"
+        color={colors.lime}
+        textColor={colors.ink}
+        style={styles.end}
+        onPress={navigate}
+      />
       <Button
         label="End ride"
         color={colors.orange}

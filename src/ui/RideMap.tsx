@@ -94,7 +94,13 @@ const RideMap = ({
           coordinate={{latitude, longitude}}
           anchor={{x: 0.5, y: 0.5}}
           tracksViewChanges={false}>
-          <View style={[styles.stop, index > 0 && styles.end]} />
+          {/* The square is where the drive ends. */}
+          <View
+            style={[
+              styles.stop,
+              index > 0 && index === stops.length - 1 && styles.end,
+            ]}
+          />
         </Marker>
       ))}
       {car && <CarMarker car={car} />}
