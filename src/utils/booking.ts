@@ -9,7 +9,8 @@ type ScreenName =
   | 'RequestExpired'
   | 'RideCancelled'
   | 'MarkedNoShow'
-  | 'Arrived';
+  | 'Arrived'
+  | 'PastRide';
 
 const SCREENS: Record<Booking['status'], ScreenName> = {
   PENDING: 'WaitingForReply',
@@ -25,7 +26,7 @@ const SCREENS: Record<Booking['status'], ScreenName> = {
 // Opens the screen a rider should see for the state their booking is in.
 export const openBooking = (
   navigation: Pick<Nav, 'navigate' | 'replace'>,
-  {bookingId, status}: Booking,
+  {bookingId, status, riderPaidAt, paymentReceivedAt, myRating}: Booking,
   how: 'navigate' | 'replace' = 'navigate',
 ) => {
   // TypeScript cannot match a name chosen here to its params. All of these
@@ -34,5 +35,8 @@ export const openBooking = (
     name: ScreenName,
     params: Routes['OnTheWay'],
   ) => void;
-  go(SCREENS[status], {bookingId});
+  // A finished ride that is paid for or rated is history, not something to do.
+  const past =
+    status === 'COMPLETED' && (riderPaidAt || paymentReceivedAt || myRating);
+  go(past ? 'PastRide' : SCREENS[status], {bookingId});
 };

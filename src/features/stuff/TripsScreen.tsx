@@ -145,7 +145,9 @@ const TripsScreen = ({navigation}: ScreenProps<'Trips'>) => {
             chipBelow={MONTHS[date.getMonth()]}
             color={[colors.orange, colors.pink, colors.lime][index % 3]}
             title={capitalize(direction(booking))}
-            text={`with ${first(booking.ride.driverName)}`}
+            text={`with ${first(booking.ride.driverName)}${
+              booking.myRating ? ` · you gave ${booking.myRating.stars}★` : ''
+            }`}
             amount={money(booking.fareEstimate)}
             action="Book again"
             onAction={() =>

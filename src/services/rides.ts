@@ -60,6 +60,8 @@ export type Booking = {
   // When the rider said they paid, and when the driver said it arrived.
   riderPaidAt: string | null;
   paymentReceivedAt: string | null;
+  // What you rated this ride, once you have.
+  myRating?: {stars: number; tags: string[]} | null;
   ride: {
     rideId: string;
     driverId: string;

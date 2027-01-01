@@ -48,6 +48,7 @@ import OnTheWayScreen, {
   DriverArrivedScreen,
   NotMovingYetScreen,
 } from '../features/ride/OnTheWayScreen';
+import PastRideScreen from '../features/ride/PastRideScreen';
 import RateScreen from '../features/ride/RateScreen';
 import {
   MarkedNoShowScreen,
@@ -208,6 +209,7 @@ const AppNavigator = () => {
         <Stack.Screen name="InRide" component={InRideScreen} />
         <Stack.Screen name="ShareTrip" component={ShareTripScreen} />
         <Stack.Screen name="Arrived" component={ArrivedScreen} />
+        <Stack.Screen name="PastRide" component={PastRideScreen} />
         <Stack.Screen name="FinishingRide" component={FinishingRideScreen} />
         <Stack.Screen
           name="Rate"
