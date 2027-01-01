@@ -23,6 +23,12 @@ export const saveProfile = (
   profile: Pick<Profile, 'fullName' | 'phoneNumber' | 'gender'>,
 ) => request<Profile>('/users/me', {method: 'PATCH', body: profile});
 
+export const logOutEverywhere = () =>
+  request<void>('/account/logout-all', {method: 'POST'});
+
+export const deleteAccount = (password: string) =>
+  request<void>('/account', {method: 'DELETE', body: {password}});
+
 export type College = {
   name: string;
   // Blank when any email address may sign up.

@@ -68,7 +68,7 @@ it('signs up only with a college address, then asks to confirm it', async () => 
 
   await press('Read the terms');
   expect(text()).toContain('LinkRide does not provide transport.');
-  await press('Back to signing up');
+  await press('Back');
   await press('I accept the terms and privacy notice');
   await press('Create account');
   expect(called('POST', '/auth/signup')[0].body).toMatchObject({
