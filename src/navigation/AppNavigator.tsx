@@ -42,6 +42,7 @@ import SearchOptionsScreen from '../features/find/SearchOptionsScreen';
 import WhereToScreen from '../features/find/WhereToScreen';
 import ArrivedScreen from '../features/ride/ArrivedScreen';
 import CancelBookingScreen from '../features/ride/CancelBookingScreen';
+import FinishingRideScreen from '../features/ride/FinishingRideScreen';
 import InRideScreen, {ShareTripScreen} from '../features/ride/InRideScreen';
 import OnTheWayScreen, {
   DriverArrivedScreen,
@@ -207,6 +208,7 @@ const AppNavigator = () => {
         <Stack.Screen name="InRide" component={InRideScreen} />
         <Stack.Screen name="ShareTrip" component={ShareTripScreen} />
         <Stack.Screen name="Arrived" component={ArrivedScreen} />
+        <Stack.Screen name="FinishingRide" component={FinishingRideScreen} />
         <Stack.Screen
           name="Rate"
           component={RateScreen}

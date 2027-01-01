@@ -313,6 +313,9 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
       return setStatus(id, 'CANCELLED');
     case 'POST /bookings/:id/boarding/no-show':
       return setStatus(id, 'NO_SHOW');
+    case 'POST /bookings/:id/paid':
+      findBooking(id).riderPaidAt = inMinutes(0);
+      return [200, findBooking(id)];
     case 'POST /bookings/:id/payment-received':
       findBooking(id).paymentReceivedAt = inMinutes(0);
       return [200, findBooking(id)];

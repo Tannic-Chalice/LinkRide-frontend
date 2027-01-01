@@ -50,6 +50,7 @@ export type Routes = {
   InRide: {bookingId: string};
   ShareTrip: {bookingId: string};
   Arrived: {bookingId: string};
+  FinishingRide: {bookingId: string; name: string; userId?: string};
   Rate: {
     bookingId: string;
     name: string;

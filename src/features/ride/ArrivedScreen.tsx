@@ -38,7 +38,7 @@ const ArrivedScreen = ({navigation, route}: ScreenProps<'Arrived'>) => {
                 if (!paid) {
                   await markPaid(bookingId);
                 }
-                navigation.replace('Rate', {
+                navigation.replace('FinishingRide', {
                   bookingId,
                   name,
                   userId: data.ride.driverId,
