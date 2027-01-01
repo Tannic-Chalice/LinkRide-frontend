@@ -235,6 +235,8 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
     case 'POST /notifications/read-all':
       state.notifications.forEach(item => (item.status = 'READ'));
       return [204];
+    case 'GET /notifications/preferences':
+      return [200, []];
     case 'GET /vehicles/mine':
       return [200, state.vehicles];
     case 'POST /vehicles':

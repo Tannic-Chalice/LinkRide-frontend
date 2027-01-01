@@ -44,7 +44,7 @@ const TermsScreen = ({navigation}: ScreenProps<'Terms'>) => (
     color={colors.blue}
     footer={
       <Link
-        label="Back to signing up"
+        label="Back"
         color={colors.white}
         onPress={() => navigation.goBack()}
       />

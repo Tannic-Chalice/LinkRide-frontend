@@ -110,6 +110,12 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
           places.map(({label}) => label).join(', ') || 'Home, gym, metro',
           () => navigation.navigate('SavedPlaces'),
         )}
+        {item('Notification settings', 'What we alert you about', () =>
+          navigation.navigate('NotificationSettings'),
+        )}
+        {item('Terms and privacy', 'What we keep and who sees it', () =>
+          navigation.navigate('Terms'),
+        )}
         {item('Help and reports', 'Tell your college admin', () =>
           navigation.navigate('ContactAdmin'),
         )}
