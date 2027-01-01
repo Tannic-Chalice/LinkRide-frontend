@@ -27,7 +27,7 @@ const arriveEarly = async () => {
   await press('Trips');
   await press('View ride');
   await press('I have arrived');
-  await press('I have paid');
+  await press('I paid cash');
 };
 
 it('holds the rating until the driver ends the ride', async () => {

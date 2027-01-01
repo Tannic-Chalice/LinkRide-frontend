@@ -59,6 +59,10 @@ export const booking = (
   cancelledBy: null as string | null,
   riderPaidAt: null as string | null,
   paymentReceivedAt: null as string | null,
+  paymentMethod: null as string | null,
+  paymentReference: null as string | null,
+  paidAmount: null as number | null,
+  paymentDisputedAt: null as string | null,
   ride: {
     rideId: 'ride-1',
     driverId: 'd-1',
@@ -316,7 +320,15 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
     case 'POST /bookings/:id/boarding/no-show':
       return setStatus(id, 'NO_SHOW');
     case 'POST /bookings/:id/paid':
-      findBooking(id).riderPaidAt = inMinutes(0);
+      Object.assign(findBooking(id), {
+        riderPaidAt: inMinutes(0),
+        paymentMethod: body.method,
+        paymentReference: body.reference ?? null,
+        paymentDisputedAt: null,
+      });
+      return [200, findBooking(id)];
+    case 'POST /bookings/:id/payment-not-received':
+      findBooking(id).paymentDisputedAt = inMinutes(0);
       return [200, findBooking(id)];
     case 'POST /bookings/:id/payment-received':
       findBooking(id).paymentReceivedAt = inMinutes(0);
