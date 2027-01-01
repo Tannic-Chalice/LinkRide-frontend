@@ -78,7 +78,11 @@ export const RequestSentScreen = ({
         <Ripple size={240}>
           <View style={styles.outer}>
             <View style={styles.inner}>
-              <Avatar name={data.ride.driverName} size={120} />
+              <Avatar
+                name={data.ride.driverName}
+                userId={data.ride.driverId}
+                size={120}
+              />
             </View>
           </View>
         </Ripple>
@@ -208,7 +212,11 @@ export const SeatConfirmedScreen = ({
             {pickupName(data)}, {day(data.pickupTime)}
           </Txt>
         </View>
-        <Avatar name={data.ride.driverName} size={64} />
+        <Avatar
+          name={data.ride.driverName}
+          userId={data.ride.driverId}
+          size={64}
+        />
       </View>
     </Message>
   );

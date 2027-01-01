@@ -32,6 +32,10 @@ export const press = (label: string) =>
 export const type = (label: string, value: string) =>
   act(async () => find(label, 'onChangeText').props.onChangeText(value));
 
+// Everything drawn with one kind of part, such as Image.
+export const shown = (kind: unknown) =>
+  tree.root.findAll(n => (n.type as unknown) === kind);
+
 // Everything written on the open screens, the newest screen last.
 export const text = () =>
   tree.root

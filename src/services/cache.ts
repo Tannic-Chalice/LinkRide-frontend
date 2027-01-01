@@ -2,6 +2,8 @@
 // one is on the way. It is saved on the phone to outlast a restart.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import {forgetPhotos} from '../state/photoLinks';
+
 const STORE_KEY = 'lastSeen';
 // Anything older says more about yesterday than today.
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -54,5 +56,6 @@ export const restore = async () => {
 export const forgetAll = async () => {
   owner++;
   entries.clear();
+  forgetPhotos();
   await AsyncStorage.removeItem(STORE_KEY).catch(() => {});
 };

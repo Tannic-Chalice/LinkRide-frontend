@@ -208,6 +208,7 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
             navigation.navigate('NoShow', {
               bookingId: waitingFor.bookingId,
               name: waitingFor.passengerName,
+              userId: waitingFor.passengerId,
             })
           }
         />
@@ -231,12 +232,13 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
 };
 
 export const NoShowScreen = ({navigation, route}: ScreenProps<'NoShow'>) => {
-  const {bookingId, name} = route.params;
+  const {bookingId, name, userId} = route.params;
   const {toast, busy, run} = useAction();
   return (
     <Message
       color={colors.orange}
       person={name}
+      personId={userId}
       title={`${first(name)}\nnot here?`}
       back
       body="They are told they missed the ride and their seat is released. This cannot be undone."

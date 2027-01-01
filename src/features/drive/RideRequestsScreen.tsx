@@ -61,7 +61,11 @@ const RideRequestsScreen = ({navigation}: ScreenProps<'RideRequests'>) => {
         return (
           <View key={id} style={[styles.card, {backgroundColor: color}]}>
             <View style={styles.person}>
-              <Avatar name={booking.passengerName} size={64} />
+              <Avatar
+                name={booking.passengerName}
+                userId={booking.passengerId}
+                size={64}
+              />
               <View style={styles.flex}>
                 <Title size={22} weight="displayBold" color={text} lines={1}>
                   {booking.passengerName}

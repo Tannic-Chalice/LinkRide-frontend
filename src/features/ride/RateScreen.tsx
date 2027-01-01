@@ -25,7 +25,7 @@ const RIDER_TAGS = ['On time', 'Polite', 'Ready at pickup'];
 
 // The rider rates the driver, and the driver rates each rider in turn.
 const RateScreen = ({navigation, route}: ScreenProps<'Rate'>) => {
-  const {bookingId, name, rider, next = []} = route.params;
+  const {bookingId, name, userId, rider, next = []} = route.params;
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
   const {toast, show, busy, run} = useAction();
@@ -80,6 +80,7 @@ const RateScreen = ({navigation, route}: ScreenProps<'Rate'>) => {
         <Bounce when={stars === 5} from={1.12}>
           <Avatar
             name={name}
+            userId={userId}
             size={180}
             ring={colors.ink}
             on={rider ? colors.pink : colors.lime}

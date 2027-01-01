@@ -27,11 +27,11 @@ const sections = [
   ],
   [
     'What we keep',
-    'Your name, college email, phone number, gender if you give it, your car details, the name and phone number of a trusted contact if you add one, your rides, saved places, reports, and location while a ride is tracked or when you raise SOS.',
+    'Your name, college email, phone number, gender if you give it, your car details, the name and phone number of a trusted contact if you add one, a profile photo if you add one, your rides, saved places, reports, and location while a ride is tracked or when you raise SOS.',
   ],
   [
     'Who sees it',
-    'Other riders see your name, and your phone number once a booking is accepted. College admins see your name, email, cars to approve, reports and SOS events. Supabase, Google Maps and Firebase run parts of the service. We do not sell your data.',
+    'Other riders see your name, and your phone number once a booking is accepted. Your photo, if you add one, is shown to your driver or riders from the time a seat is asked for until a day after the ride. College admins see your name, email, photo, cars to approve, reports and SOS events. Supabase, Google Maps and Firebase run parts of the service. We do not sell your data.',
   ],
   [
     'Deleting your account',

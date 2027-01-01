@@ -112,7 +112,7 @@ const DriverHomeScreen = ({navigation}: ScreenProps<'DriverHome'>) => {
           accessibilityRole="button"
           accessibilityLabel="My profile"
           onPress={() => navigation.navigate('Me')}>
-          <Avatar name={me.fullName} />
+          <Avatar name={me.fullName} userId={me.id} />
         </Pressable>
       </View>
       <Title size={58} color={colors.lime} style={styles.title}>
@@ -129,11 +129,13 @@ const DriverHomeScreen = ({navigation}: ScreenProps<'DriverHome'>) => {
           onPress={() => navigation.navigate('RideRequests')}
           style={styles.requests}>
           <View style={styles.people}>
-            {asking.slice(0, 2).map(({bookingId, passengerName}, index) => (
-              <View key={bookingId} style={index > 0 && styles.overlap}>
-                <Avatar name={passengerName} size={52} />
-              </View>
-            ))}
+            {asking
+              .slice(0, 2)
+              .map(({bookingId, passengerName, passengerId}, index) => (
+                <View key={bookingId} style={index > 0 && styles.overlap}>
+                  <Avatar name={passengerName} userId={passengerId} size={52} />
+                </View>
+              ))}
           </View>
           <View style={styles.flex}>
             <Title size={20} weight="displayBold">

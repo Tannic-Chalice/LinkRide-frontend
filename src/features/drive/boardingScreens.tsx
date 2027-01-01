@@ -78,9 +78,9 @@ export const WhosAboardScreen = ({
         {riders.length - missing.length} of {riders.length}
         {'\naboard'}
       </Title>
-      {riders.map(({bookingId, passengerName, status}) => (
+      {riders.map(({bookingId, passengerName, passengerId, status}) => (
         <View key={bookingId} style={styles.rider}>
-          <Avatar name={passengerName} size={56} />
+          <Avatar name={passengerName} userId={passengerId} size={56} />
           <View style={styles.flex}>
             <Txt size={16} weight="semibold" numberOfLines={1}>
               {passengerName}

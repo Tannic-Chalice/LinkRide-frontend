@@ -85,6 +85,7 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
       <View style={styles.photo}>
         <Avatar
           name={profile.fullName}
+          userId={profile.id}
           size={172}
           ring={colors.orange}
           on={colors.pink}
