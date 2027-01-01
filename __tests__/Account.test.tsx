@@ -131,3 +131,31 @@ it('sends one request for two quick taps', async () => {
   });
   expect(called('DELETE', '/account')).toHaveLength(1);
 });
+
+// The server did the work but the reply was lost: the retry and the refresh
+// are both refused.
+const sessionGone = async () => {
+  await AsyncStorage.setItem('recentPlaces', '[{"address":"my home"}]');
+  failures['POST /auth/refresh'] = [401, 'Log in again'];
+};
+
+it('clears the phone if the account turns out to be deleted', async () => {
+  await openDelete();
+  await sessionGone();
+  failures['DELETE /account'] = [401, 'Invalid or expired token'];
+  await type('Password', 'password1');
+  await press('Delete my account');
+  expect(await AsyncStorage.getItem('recentPlaces')).toBeNull();
+  expect(text()).toContain('Forgot password?');
+});
+
+it('clears the phone if it turns out to be logged out everywhere', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await openMe();
+  await press('Log out of all devices');
+  await sessionGone();
+  failures['POST /account/logout-all'] = [401, 'Invalid or expired token'];
+  await pressAlert(alert, 'Log out');
+  expect(await AsyncStorage.getItem('recentPlaces')).toBeNull();
+  expect(text()).toContain('Forgot password?');
+});

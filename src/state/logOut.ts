@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import {ApiError} from '../services/api';
 import {clearAuthData} from '../services/storage';
 import {setMode} from './mode';
 import {resetOffer} from './offer';
@@ -11,4 +12,13 @@ export const logOut = async () => {
   setMode('riding');
   await AsyncStorage.removeItem(RECENTS_KEY);
   await clearAuthData();
+};
+
+// For calls that end the login themselves. If the reply is lost, the retry is
+// refused, and the phone still has to be cleared.
+export const logOutIfRefused = async (error: unknown) => {
+  if (error instanceof ApiError && error.status === 401) {
+    await logOut();
+  }
+  throw error;
 };

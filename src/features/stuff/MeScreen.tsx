@@ -4,7 +4,7 @@ import {Alert, Pressable, StyleSheet, View} from 'react-native';
 import {ScreenProps} from '../../navigation/routes';
 import {logOutEverywhere} from '../../services/account';
 import {loadMe} from '../../services/screens';
-import {logOut} from '../../state/logOut';
+import {logOut, logOutIfRefused} from '../../state/logOut';
 import {formatPlate} from '../../services/vehicles';
 import {openCar} from '../../state/offer';
 import Avatar from '../../ui/Avatar';
@@ -73,7 +73,7 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
           text: 'Log out',
           onPress: () =>
             run(async () => {
-              await logOutEverywhere();
+              await logOutEverywhere().catch(logOutIfRefused);
               await leave();
             }),
         },

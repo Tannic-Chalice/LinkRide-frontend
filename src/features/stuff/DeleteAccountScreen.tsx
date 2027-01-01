@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 
 import {ScreenProps} from '../../navigation/routes';
 import {deleteAccount} from '../../services/account';
-import {logOut} from '../../state/logOut';
+import {logOut, logOutIfRefused} from '../../state/logOut';
 import {Button} from '../../ui/Button';
 import {Field, Stack} from '../../ui/Fields';
 import Screen, {useAction} from '../../ui/Screen';
@@ -17,7 +17,7 @@ const DeleteAccountScreen = ({navigation}: ScreenProps<'DeleteAccount'>) => {
       return show('Enter your password.');
     }
     run(async () => {
-      await deleteAccount(password);
+      await deleteAccount(password).catch(logOutIfRefused);
       await logOut();
       navigation.reset({index: 0, routes: [{name: 'Welcome'}]});
     });
