@@ -16,6 +16,7 @@ import {
 } from '../../services/rides';
 import {fetchAhead} from '../../services/screens';
 import {setMode} from '../../state/mode';
+import BackToTrip from '../../ui/BackToTrip';
 import Avatar from '../../ui/Avatar';
 import {Button, RoundButton} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
@@ -132,6 +133,7 @@ const RidesHome = ({
 
   return (
     <Screen color={color} tab="Rides" onRefresh={reload}>
+      <BackToTrip />
       <View style={styles.top}>
         <Segments
           options={[`To ${college}`, 'Home']}

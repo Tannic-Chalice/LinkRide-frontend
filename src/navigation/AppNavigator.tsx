@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View} from 'react-native';
+import {AppState, View} from 'react-native';
 import {
   createNavigationContainerRef,
   InitialState,
@@ -110,6 +110,7 @@ import {loadMode} from '../state/mode';
 import {hideSplash} from '../ui/Loader';
 import {colors} from '../ui/theme';
 import {Routes} from './routes';
+import {findLiveTrip, TripTarget} from '../utils/liveTrip';
 
 const Stack = createNativeStackNavigator<Routes>();
 const navigationRef = createNavigationContainerRef<Routes>();
@@ -120,16 +121,66 @@ const startOver = (name: 'LogIn' | 'AccountPaused') => {
   }
 };
 
-// Someone who is logged in goes straight to the side of the app they used last.
+// Opening never waits longer than this to learn of a live trip.
+const TRIP_WAIT_MS = 2000;
+
+const DRIVER_TRIPS = ['Driving', 'CollectPayment', 'TripDetails'];
+
+// Home stays underneath a trip, so that Back always gets out of it.
+const stack = (driving: boolean, trip?: TripTarget): InitialState => {
+  const routes: InitialState['routes'] = [
+    {name: 'Home'},
+    ...(driving || (trip && DRIVER_TRIPS.includes(trip.name))
+      ? [{name: 'DriverHome'}]
+      : []),
+    ...(trip ? [trip] : []),
+  ];
+  return {index: routes.length - 1, routes};
+};
+
+// Moves to the trip, but never pulls someone off a screen other than Home.
+const openTrip = (trip: TripTarget | undefined) => {
+  if (!trip || !navigationRef.isReady()) {
+    return;
+  }
+  const here = navigationRef.getCurrentRoute()?.name;
+  if (here !== 'Home' && here !== 'DriverHome') {
+    return;
+  }
+  // TypeScript cannot match a name chosen elsewhere to its params.
+  const go = navigationRef.navigate as unknown as (
+    name: string,
+    params?: object,
+  ) => void;
+  if (here === 'Home' && DRIVER_TRIPS.includes(trip.name)) {
+    go('DriverHome');
+  }
+  go(trip.name, trip.params);
+};
+
+// Someone who is logged in goes straight to their live trip, or else to the side
+// of the app they used last.
 const firstScreens = async (): Promise<InitialState> => {
   const auth = await getAuthData();
   if (!auth?.accessToken) {
     return {routes: [{name: 'Welcome'}]};
   }
   await restore();
-  return (await loadMode()) === 'driving'
-    ? {index: 1, routes: [{name: 'Home'}, {name: 'DriverHome'}]}
-    : {routes: [{name: 'Home'}]};
+  const driving = (await loadMode()) === 'driving';
+  const asked = findLiveTrip();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const answer = await Promise.race([
+    asked.then(trip => ({trip})),
+    new Promise<undefined>(done => {
+      timer = setTimeout(() => done(undefined), TRIP_WAIT_MS);
+    }),
+  ]);
+  clearTimeout(timer);
+  if (!answer) {
+    // Too slow to wait for; move there when it arrives, if still on Home.
+    asked.then(openTrip);
+  }
+  return stack(driving, answer?.trip);
 };
 
 // Asks once each time the app opens.
@@ -148,7 +199,15 @@ const AppNavigator = () => {
     firstScreens().then(setInitialState);
     setSessionExpiredHandler(() => startOver('LogIn'));
     setAccountPausedHandler(() => startOver('AccountPaused'));
+    const front = AppState.addEventListener('change', next => {
+      const here =
+        navigationRef.isReady() && navigationRef.getCurrentRoute()?.name;
+      if (next === 'active' && (here === 'Home' || here === 'DriverHome')) {
+        findLiveTrip().then(openTrip);
+      }
+    });
     return () => {
+      front.remove();
       setSessionExpiredHandler(() => {});
       setAccountPausedHandler(() => {});
     };
@@ -226,10 +285,7 @@ const AppNavigator = () => {
         <Stack.Screen name="Me" component={MeScreen} options={tab} />
         <Stack.Screen name="MyDetails" component={MyDetailsScreen} />
         <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
-        <Stack.Screen
-          name="TrustedContact"
-          component={TrustedContactScreen}
-        />
+        <Stack.Screen name="TrustedContact" component={TrustedContactScreen} />
         <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
         <Stack.Screen name="EditPlace" component={EditPlaceScreen} />
         <Stack.Screen name="ReorderPlaces" component={ReorderPlacesScreen} />

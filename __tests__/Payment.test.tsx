@@ -20,6 +20,7 @@ beforeEach(reset);
 afterEach(closeApp);
 
 const PAID = '/bookings/b-1/paid';
+const dayAgo = () => new Date(Date.now() - 25 * 3600000).toISOString();
 
 describe('the rider', () => {
   const arrive = async () => {
@@ -28,8 +29,6 @@ describe('the rider', () => {
       mine.ride.status = 'IN_PROGRESS';
       backend.bookings.push(mine);
     });
-    await press('Trips');
-    await press('View ride');
     await press('I have arrived');
   };
 
@@ -61,6 +60,7 @@ describe('the rider', () => {
       const mine = booking('b-1', 'Chirag H', 'COMPLETED');
       mine.riderPaidAt = new Date().toISOString();
       mine.paymentDisputedAt = new Date().toISOString();
+      mine.pickupTime = dayAgo();
       backend.bookings.push(mine);
     });
     await press('Trips');
@@ -150,7 +150,9 @@ describe('the driver', () => {
 
   it('opens the Collect screen from a payment notification', async () => {
     await openLoggedIn('riding', backend => {
-      backend.received.push(booking('b-1', 'Asha Rao', 'COMPLETED'));
+      const done = booking('b-1', 'Asha Rao', 'COMPLETED');
+      done.pickupTime = dayAgo();
+      backend.received.push(done);
       backend.notifications[0] = {
         ...backend.notifications[0],
         title: 'Asha Rao says they paid',
