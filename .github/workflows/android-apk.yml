@@ -39,6 +39,16 @@ jobs:
           fi
           echo "MAPS_API_KEY=$MAPS_API_KEY" >> android/local.properties
 
+      - name: Add the Firebase file
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::warning::The GOOGLE_SERVICES_JSON secret is not set, so this APK will get no notifications."
+          else
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          fi
+
       # The app compares this with the latest release to offer an update
       - name: Stamp the build number into the app
         run: |

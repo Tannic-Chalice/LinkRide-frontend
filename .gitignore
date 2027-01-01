@@ -76,3 +76,6 @@ yarn-error.log
 .vscode
 .env
 crash.txt
+
+# Firebase settings
+google-services.json
