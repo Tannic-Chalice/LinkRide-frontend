@@ -91,6 +91,7 @@ const newState = () => ({
     collegeEmail: 'chirag@rvce.edu.in',
     phoneNumber: '+919876543210',
     gender: null as string | null,
+    upiId: null as string | null,
     rating: 4.8,
     ridesShared: 42,
     saved: 1240,
@@ -263,6 +264,9 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
       return [200, {content: state.notifications}];
     case 'GET /notifications/unread-count':
       return [200, {count: state.notifications.length}];
+    case 'PATCH /notifications/n-1/read':
+      state.notifications[0].status = 'READ';
+      return [204];
     case 'POST /notifications/read-all':
       state.notifications.forEach(item => (item.status = 'READ'));
       return [204];

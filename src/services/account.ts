@@ -8,6 +8,8 @@ export type Profile = {
   collegeEmail: string;
   phoneNumber: string;
   gender: string | null;
+  // Where riders send money. Only your own profile carries it.
+  upiId: string | null;
   rating: number | null;
   ridesShared: number;
   // Rupees.
@@ -20,7 +22,10 @@ export type Profile = {
 export const getProfile = () => request<Profile>('/users/me');
 
 export const saveProfile = (
-  profile: Pick<Profile, 'fullName' | 'phoneNumber' | 'gender'>,
+  profile: Pick<Profile, 'fullName' | 'phoneNumber' | 'gender'> & {
+    // Empty clears it.
+    upiId: string;
+  },
 ) => request<Profile>('/users/me', {method: 'PATCH', body: profile});
 
 export const logOutEverywhere = () =>

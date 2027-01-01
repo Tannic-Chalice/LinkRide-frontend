@@ -35,6 +35,7 @@ const Details = ({
   const [fullName, setFullName] = useState(profile.fullName);
   const [phoneNumber, setPhoneNumber] = useState(profile.phoneNumber);
   const [gender, setGender] = useState(profile.gender);
+  const [upiId, setUpiId] = useState(profile.upiId ?? '');
   const [choosing, setChoosing] = useState(false);
   const {toast, busy, run} = useAction();
   return (
@@ -49,7 +50,12 @@ const Details = ({
           busy={busy}
           onPress={() =>
             run(async () => {
-              await saveProfile({fullName, phoneNumber, gender});
+              await saveProfile({
+                fullName,
+                phoneNumber,
+                gender,
+                upiId: upiId.trim(),
+              });
               onSaved();
             })
           }
@@ -72,6 +78,16 @@ const Details = ({
           onChangeText={setPhoneNumber}
           keyboardType="phone-pad"
           maxLength={16}
+        />
+        <Field
+          label="UPI ID (optional)"
+          grey
+          value={upiId}
+          onChangeText={setUpiId}
+          placeholder="name@bank"
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={100}
         />
         <Field
           label="College email"

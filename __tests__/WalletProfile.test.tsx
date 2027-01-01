@@ -37,6 +37,7 @@ it('shows the profile and saves changes to it', async () => {
     fullName: 'Chirag Hegde',
     phoneNumber: '+919876543210',
     gender: 'Male',
+    upiId: '',
   });
 });
 
