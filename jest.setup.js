@@ -9,10 +9,18 @@ jest.mock(
 
 // These draw with native code that is not there in tests.
 jest.mock('react-native-maps', () => {
+  const React = require('react');
   const {View} = require('react-native');
+  // What the camera was asked to show.
+  const fitToCoordinates = jest.fn();
+  const MapView = React.forwardRef((props, ref) => {
+    React.useImperativeHandle(ref, () => ({fitToCoordinates}));
+    return React.createElement(View, props);
+  });
   return {
     __esModule: true,
-    default: View,
+    fitToCoordinates,
+    default: MapView,
     Marker: View,
     Polyline: View,
     PROVIDER_GOOGLE: 'google',

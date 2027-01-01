@@ -1,6 +1,5 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Alert, AppState, Linking, StyleSheet} from 'react-native';
-import {useFocusEffect} from '@react-navigation/native';
 
 import {ScreenProps} from '../../navigation/routes';
 import {
@@ -15,6 +14,7 @@ import {
   sendLocation,
   Tracking,
 } from '../../services/rides';
+import {startSharing, stopSharing} from '../../services/tripSharing';
 import {Button, Link, Pill} from '../../ui/Button';
 import MapScreen from '../../ui/MapScreen';
 import Message, {Loading, Problem} from '../../ui/Message';
@@ -33,52 +33,58 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
   const [tracking, setTracking] = useState<Tracking>();
   const [off, setOff] = useState(false);
   const lastSent = useRef(0);
+  const [ended, setEnded] = useState(false);
+  const over = ended || (!!data && data.ride.status !== 'IN_PROGRESS');
   const {toast, busy, run} = useAction();
 
-  // Riders follow the car, so send where it is while this screen is open.
-  useFocusEffect(
-    useCallback(() => {
-      if (off) {
+  // Riders follow the car, so send where it is for as long as this screen is
+  // open, including underneath another screen or behind Google Maps.
+  useEffect(() => {
+    if (off || over) {
+      return;
+    }
+    let stop = () => {};
+    let left = false;
+    (async () => {
+      if (!(await hasLocationPermission()) && !(await askForLocation())) {
+        return setOff(true);
+      }
+      if (left) {
         return;
       }
-      let stop = () => {};
-      let left = false;
-      (async () => {
-        if (!(await hasLocationPermission()) && !(await askForLocation())) {
-          return setOff(true);
-        }
-        if (left) {
-          return;
-        }
-        stop = watchPosition(
-          async next => {
-            setPosition(next);
-            if (Date.now() - lastSent.current < SEND_EVERY_MS) {
-              return;
-            }
-            lastSent.current = Date.now();
-            try {
-              setTracking(
-                await sendLocation(
-                  rideId,
-                  next.latitude,
-                  next.longitude,
-                  next.time,
-                ),
-              );
-            } catch {
-              // The next position is sent in a few seconds anyway.
-            }
-          },
-          () => setOff(true),
-        );
-      })();
-      return () => {
-        left = true;
-        stop();
+      startSharing();
+      const unwatch = watchPosition(
+        async next => {
+          setPosition(next);
+          if (Date.now() - lastSent.current < SEND_EVERY_MS) {
+            return;
+          }
+          lastSent.current = Date.now();
+          try {
+            setTracking(
+              await sendLocation(
+                rideId,
+                next.latitude,
+                next.longitude,
+                next.time,
+              ),
+            );
+          } catch {
+            // The next position is sent in a few seconds anyway.
+          }
+        },
+        () => setOff(true),
+      );
+      stop = () => {
+        unwatch();
+        stopSharing();
       };
-    }, [off, rideId]),
-  );
+    })();
+    return () => {
+      left = true;
+      stop();
+    };
+  }, [off, over, rideId]);
 
   // Look again once the driver comes back from the phone's settings.
   useEffect(() => {
@@ -127,24 +133,57 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
 
   const {ride, riders} = data;
   const aboard = riders.filter(({status}) => status === 'CHECKED_IN');
-  const stops = (tracking?.passengerEtas ?? [])
-    .map(eta => ({
-      ...eta,
-      booking: riders.find(({bookingId}) => bookingId === eta.bookingId),
-    }))
-    .filter(
-      ({booking, stop}) =>
-        booking && (stop === 'PICKUP') === (booking.status === 'ACCEPTED'),
-    )
-    .sort((a, b) => a.eta.localeCompare(b.eta));
-  const next = stops[0];
-  const pickup = next?.stop === 'PICKUP' ? next.booking : undefined;
+  // Where the car still has to go for each rider: to collect them, or to drop
+  // them. In the server's order once it has one, collections first until then.
+  const etas = (tracking?.passengerEtas ?? []).filter(({bookingId, stop}) =>
+    riders.some(
+      rider =>
+        rider.bookingId === bookingId &&
+        (stop === 'PICKUP') === (rider.status === 'ACCEPTED'),
+    ),
+  );
+  const order = [...etas]
+    .sort((a, b) => a.eta.localeCompare(b.eta))
+    .map(({bookingId}) => bookingId);
+  const place = (bookingId: string) => {
+    const index = order.indexOf(bookingId);
+    return index < 0 ? order.length : index;
+  };
+  const todo = [
+    ...riders.filter(({status}) => status === 'ACCEPTED'),
+    ...aboard,
+  ]
+    .sort((a, b) => place(a.bookingId) - place(b.bookingId))
+    .map(rider => ({
+      rider,
+      at:
+        rider.status === 'ACCEPTED'
+          ? {latitude: rider.pickupLat, longitude: rider.pickupLng}
+          : {latitude: rider.dropLat, longitude: rider.dropLng},
+    }));
+  const next = todo[0];
+  const heading = next?.at ?? ride.destination;
+  const eta = etas.find(({bookingId}) => bookingId === next?.rider.bookingId);
+  const pickup = next?.rider.status === 'ACCEPTED' ? next.rider : undefined;
+  // Someone still to be collected can be marked absent even before their turn.
   const waitingFor = pickup ?? riders.find(({status}) => status === 'ACCEPTED');
+  const navigate = () =>
+    run(async () => {
+      const to = `${heading.latitude},${heading.longitude}`;
+      try {
+        await Linking.openURL(`google.navigation:q=${to}`);
+      } catch {
+        await Linking.openURL(
+          `https://www.google.com/maps/dir/?api=1&destination=${to}`,
+        );
+      }
+    });
   const names = list(aboard.map(({passengerName}) => first(passengerName)));
 
   const end = () =>
     run(async () => {
       await completeRide(rideId);
+      setEnded(true);
       if (aboard.length) {
         navigation.replace('CollectPayment', {rideId});
       } else {
@@ -173,10 +212,13 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
   return (
     <MapScreen
       color={colors.ink}
-      top={526}
+      // Tall enough that Report a problem stays on screen.
+      top={waitingFor ? 420 : 466}
       polyline={ride.routePolyline}
-      stops={[ride.pickup, ride.destination]}
+      stops={[...todo.map(({at}) => at), ride.destination]}
       car={position}
+      mine
+      next={heading}
       back
       toast={toast}
       right={
@@ -193,10 +235,10 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
       <Title size={52} color={colors.lime} lines={1} style={styles.title}>
         {pickup
           ? first(pickup.passengerName)
-          : next?.booking?.dropLabel ?? ride.destination.name}
+          : next?.rider.dropLabel ?? ride.destination.name}
       </Title>
       <Txt size={15} color={colors.white}>
-        {[next && `${minutesUntil(next.eta)} min`, names && `with ${names}`]
+        {[eta && `${minutesUntil(eta.eta)} min`, names && `with ${names}`]
           .filter(Boolean)
           .join(', ') || 'On your own for now'}
       </Txt>
@@ -213,6 +255,13 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
           }
         />
       )}
+      <Button
+        label="Navigate"
+        color={colors.lime}
+        textColor={colors.ink}
+        style={styles.end}
+        onPress={navigate}
+      />
       <Button
         label="End ride"
         color={colors.orange}

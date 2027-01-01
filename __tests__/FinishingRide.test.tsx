@@ -24,10 +24,8 @@ const arriveEarly = async () => {
     mine.ride.status = 'IN_PROGRESS';
     backend.bookings.push(mine);
   });
-  await press('Trips');
-  await press('View ride');
   await press('I have arrived');
-  await press('I have paid');
+  await press('I paid cash');
 };
 
 it('holds the rating until the driver ends the ride', async () => {

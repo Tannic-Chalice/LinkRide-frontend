@@ -93,6 +93,8 @@ const NotificationsScreen = ({navigation}: ScreenProps<'Notifications'>) => {
           openBooking(navigation, booking);
         } else if (booking.status === 'PENDING') {
           navigation.navigate('RideRequests');
+        } else if (booking.status === 'COMPLETED') {
+          navigation.navigate('CollectPayment', {rideId: booking.rideId});
         } else {
           navigation.navigate('TripDetails', {rideId: booking.rideId});
         }

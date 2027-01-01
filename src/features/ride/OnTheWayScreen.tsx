@@ -50,6 +50,8 @@ const OnTheWayScreen = ({navigation, route}: ScreenProps<'OnTheWay'>) => {
   const {ride} = data;
   const driver = first(ride.driverName);
   const place = data.pickupLabel ?? ride.pickupName;
+  const from = {latitude: data.pickupLat, longitude: data.pickupLng};
+  const to = {latitude: data.dropLat, longitude: data.dropLng};
   return (
     <MapScreen
       color={colors.ink}
@@ -57,10 +59,9 @@ const OnTheWayScreen = ({navigation, route}: ScreenProps<'OnTheWay'>) => {
       back
       tab="Trips"
       polyline={ride.routePolyline}
-      stops={[
-        {latitude: data.pickupLat, longitude: data.pickupLng},
-        {latitude: data.dropLat, longitude: data.dropLng},
-      ]}
+      stops={[from, to]}
+      own={[from, to]}
+      next={from}
       car={
         tracking && {
           latitude: tracking.lastLatitude,

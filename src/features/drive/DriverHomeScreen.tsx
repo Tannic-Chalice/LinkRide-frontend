@@ -14,6 +14,7 @@ import {
 import {fetchAhead} from '../../services/screens';
 import {setMode} from '../../state/mode';
 import {openOfferRide} from '../../state/offer';
+import BackToTrip from '../../ui/BackToTrip';
 import Avatar from '../../ui/Avatar';
 import Icon from '../../ui/Icon';
 import {Loading, Problem} from '../../ui/Message';
@@ -99,6 +100,7 @@ const DriverHomeScreen = ({navigation}: ScreenProps<'DriverHome'>) => {
 
   return (
     <Screen color={colors.ink} tab="Rides" onRefresh={reload}>
+      <BackToTrip />
       <View style={styles.row}>
         <Segments
           options={['Driving', 'Riding']}

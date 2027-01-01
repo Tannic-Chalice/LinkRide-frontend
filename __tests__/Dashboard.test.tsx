@@ -74,7 +74,7 @@ it('drives, ends the ride, collects the money and rates', async () => {
   await press('End ride');
   expect(alert).not.toHaveBeenCalled();
   expect(text()).toContain('Waiting');
-  await press('Got cash from Aditya');
+  await press('Got it from Aditya');
   expect(text()).toContain('Paid');
   await press('All done');
   await press('Send rating');

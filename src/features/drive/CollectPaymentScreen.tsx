@@ -1,17 +1,49 @@
-import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import React, {useState} from 'react';
+import {Pressable, StyleSheet, View} from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 
 import {ScreenProps} from '../../navigation/routes';
-import {getRideBookings, markPaymentReceived} from '../../services/rides';
+import {getProfile} from '../../services/account';
+import {
+  Booking,
+  getRideBookings,
+  markPaymentNotReceived,
+  markPaymentReceived,
+} from '../../services/rides';
 import Avatar from '../../ui/Avatar';
-import {Button} from '../../ui/Button';
+import {Button, Link} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
 import Screen, {useAction} from '../../ui/Screen';
 import RollingTitle from '../../ui/RollingTitle';
 import {Title, Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
+import {upiLink} from '../../utils/upi';
 import {first, money} from '../../utils/words';
+
+const paymentState = ({
+  paymentReceivedAt,
+  paymentDisputedAt,
+  riderPaidAt,
+  paymentMethod,
+}: Booking): [string, string] => {
+  if (paymentReceivedAt) {
+    return ['Paid', colors.green];
+  }
+  if (paymentDisputedAt) {
+    return ['Disputed', colors.orange];
+  }
+  if (!riderPaidAt) {
+    return ['Waiting', colors.orange];
+  }
+  const how =
+    paymentMethod === 'UPI'
+      ? ' by UPI'
+      : paymentMethod === 'CASH'
+      ? ' cash'
+      : '';
+  return [`Says they paid${how}`, colors.green];
+};
 
 const CollectPaymentScreen = ({
   navigation,
@@ -22,6 +54,9 @@ const CollectPaymentScreen = ({
     5000,
   );
   const {toast, busy, run} = useAction();
+  const {data: profile} = useLoad(getProfile);
+  // The rider whose QR is showing.
+  const [open, setOpen] = useState<string>();
   if (error) {
     return <Problem error={error} onRetry={retry} back />;
   }
@@ -33,7 +68,11 @@ const CollectPaymentScreen = ({
     (sum, {fareEstimate}) => sum + (fareEstimate ?? 0),
     0,
   );
-  const owing = riders.find(({paymentReceivedAt}) => !paymentReceivedAt);
+  const answer = (send: () => Promise<unknown>) =>
+    run(async () => {
+      await send();
+      await reload();
+    });
 
   const finish = () => {
     const [person, ...next] = riders.map(
@@ -60,52 +99,89 @@ const CollectPaymentScreen = ({
       </Title>
       <RollingTitle value={money(total)} size={140} lines={1} />
       <View style={styles.list}>
-        {riders.map(booking => (
-          <View key={booking.bookingId} style={styles.rider}>
-            <Avatar
-              name={booking.passengerName}
-              userId={booking.passengerId}
-              size={56}
-            />
-            <View style={styles.flex}>
-              <Txt size={16} weight="semibold" numberOfLines={1}>
-                {booking.passengerName}
-              </Txt>
-              <Txt
-                size={13}
-                weight="semibold"
-                color={
-                  booking.paymentReceivedAt || booking.riderPaidAt
-                    ? colors.green
-                    : colors.orange
-                }>
-                {booking.paymentReceivedAt
-                  ? 'Paid'
-                  : booking.riderPaidAt
-                  ? 'Says they paid'
-                  : 'Waiting'}
-              </Txt>
+        {riders.map(booking => {
+          const {bookingId, passengerName, paymentReceivedAt} = booking;
+          const [label, color] = paymentState(booking);
+          const amount = booking.paidAmount ?? booking.fareEstimate;
+          const claimed = !!booking.riderPaidAt && !booking.paymentDisputedAt;
+          return (
+            <View key={bookingId} style={styles.card}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={passengerName}
+                disabled={!!paymentReceivedAt}
+                onPress={() =>
+                  setOpen(open === bookingId ? undefined : bookingId)
+                }
+                style={styles.rider}>
+                <Avatar
+                  name={passengerName}
+                  userId={booking.passengerId}
+                  size={56}
+                />
+                <View style={styles.flex}>
+                  <Txt size={16} weight="semibold" numberOfLines={1}>
+                    {passengerName}
+                  </Txt>
+                  <Txt size={13} weight="semibold" color={color}>
+                    {label}
+                  </Txt>
+                </View>
+                <Title size={26}>{money(amount)}</Title>
+              </Pressable>
+              {!paymentReceivedAt && open === bookingId && profile && (
+                <View style={styles.code}>
+                  {profile.upiId ? (
+                    <>
+                      <QRCode
+                        size={200}
+                        value={upiLink(profile.upiId, profile.fullName, amount)}
+                      />
+                      <Txt size={13} color={colors.muted}>
+                        {first(passengerName)} scans this with any UPI app
+                      </Txt>
+                    </>
+                  ) : (
+                    <Link
+                      label="Add your UPI ID"
+                      onPress={() => navigation.navigate('MyDetails')}
+                    />
+                  )}
+                </View>
+              )}
+              {!paymentReceivedAt && (
+                <View style={styles.answers}>
+                  <Button
+                    label="Got it"
+                    accessibilityLabel={`Got it from ${first(passengerName)}`}
+                    height={48}
+                    color="rgba(20, 18, 15, 0.1)"
+                    textColor={colors.ink}
+                    style={styles.flex}
+                    busy={busy}
+                    onPress={() => answer(() => markPaymentReceived(bookingId))}
+                  />
+                  {claimed && (
+                    <Button
+                      label="Not received"
+                      accessibilityLabel={`Not received from ${first(
+                        passengerName,
+                      )}`}
+                      height={48}
+                      color="rgba(20, 18, 15, 0.1)"
+                      textColor={colors.ink}
+                      style={styles.flex}
+                      busy={busy}
+                      onPress={() =>
+                        answer(() => markPaymentNotReceived(bookingId))
+                      }
+                    />
+                  )}
+                </View>
+              )}
             </View>
-            <Title size={26}>{money(booking.fareEstimate)}</Title>
-          </View>
-        ))}
-        {owing && (
-          <Button
-            label={`Got ${owing.riderPaidAt ? 'it' : 'cash'} from ${first(
-              owing.passengerName,
-            )}`}
-            height={56}
-            color="rgba(20, 18, 15, 0.1)"
-            textColor={colors.ink}
-            busy={busy}
-            onPress={() =>
-              run(async () => {
-                await markPaymentReceived(owing.bookingId);
-                await reload();
-              })
-            }
-          />
-        )}
+          );
+        })}
       </View>
     </Screen>
   );
@@ -115,15 +191,21 @@ const styles = StyleSheet.create({
   flex: {flex: 1},
   title: {marginTop: 44},
   list: {marginTop: 20, gap: 12},
+  card: {borderRadius: 28, backgroundColor: colors.white},
   rider: {
     height: 84,
-    borderRadius: 28,
     paddingLeft: 14,
     paddingRight: 22,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: colors.white,
+  },
+  code: {alignItems: 'center', gap: 12, paddingVertical: 12},
+  answers: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
   },
 });
 

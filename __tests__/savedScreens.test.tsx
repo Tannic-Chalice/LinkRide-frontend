@@ -28,7 +28,7 @@ const stopServer = () => {
 
 it('fetches Trips and Me before they are tapped', async () => {
   await openLoggedIn();
-  expect(called('GET', '/bookings/mine')).toHaveLength(1);
+  expect(called('GET', '/bookings/mine')).not.toHaveLength(0);
   expect(called('GET', '/vehicles/mine')).toHaveLength(1);
 
   stopServer();

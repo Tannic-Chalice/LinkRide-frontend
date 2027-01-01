@@ -20,6 +20,8 @@ export type BookingStatus =
   | 'NO_SHOW'
   | 'COMPLETED';
 
+export type PaymentMethod = 'UPI' | 'CASH';
+
 export type Ride = {
   rideId: string;
   pickup: Place;
@@ -60,6 +62,12 @@ export type Booking = {
   // When the rider said they paid, and when the driver said it arrived.
   riderPaidAt: string | null;
   paymentReceivedAt: string | null;
+  paymentMethod: PaymentMethod | null;
+  paymentReference: string | null;
+  // Rupees, as they stood when either side first answered.
+  paidAmount: number | null;
+  // When the driver said it had not arrived.
+  paymentDisputedAt: string | null;
   // What you rated this ride, once you have.
   myRating?: {stars: number; tags: string[]} | null;
   ride: {
@@ -184,8 +192,18 @@ export const acceptBooking = (id: string) =>
 export const rejectBooking = (id: string) =>
   request<Booking>(`/bookings/${id}/reject`, {method: 'POST'});
 
-export const markPaid = (id: string) =>
-  request<Booking>(`/bookings/${id}/paid`, {method: 'POST'});
+export const markPaid = (
+  id: string,
+  method: PaymentMethod,
+  reference?: string,
+) =>
+  request<Booking>(`/bookings/${id}/paid`, {
+    method: 'POST',
+    body: {method, reference},
+  });
+
+export const markPaymentNotReceived = (id: string) =>
+  request<Booking>(`/bookings/${id}/payment-not-received`, {method: 'POST'});
 
 export const markPaymentReceived = (id: string) =>
   request<Booking>(`/bookings/${id}/payment-received`, {method: 'POST'});

@@ -21,6 +21,8 @@ type ButtonProps = {
   disabled?: boolean;
   height?: number;
   style?: StyleProp<ViewStyle>;
+  // For telling apart buttons that read the same.
+  accessibilityLabel?: string;
 };
 
 export const Button = ({
@@ -32,10 +34,11 @@ export const Button = ({
   disabled,
   height = 62,
   style,
+  accessibilityLabel = label,
 }: ButtonProps) => (
   <Pressable
     accessibilityRole="button"
-    accessibilityLabel={label}
+    accessibilityLabel={accessibilityLabel}
     accessibilityState={{disabled: disabled || busy, busy}}
     disabled={disabled || busy}
     onPress={onPress}
