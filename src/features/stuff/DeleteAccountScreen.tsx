@@ -38,9 +38,9 @@ const DeleteAccountScreen = ({navigation}: ScreenProps<'DeleteAccount'>) => {
       <Title size={44}>Delete account</Title>
       <Stack gap={14}>
         <Txt size={15}>
-          This removes your name, email, phone, gender, number plates, saved
-          places and notifications. Upcoming rides and bookings are cancelled
-          and the others are told.
+          This removes your name, email, phone, gender, number plates, your
+          trusted contact, saved places and notifications. Upcoming rides and
+          bookings are cancelled and the others are told.
         </Txt>
         <Txt size={15}>
           Some ride and safety records stay, without your name.

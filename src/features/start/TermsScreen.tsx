@@ -23,7 +23,7 @@ const sections = [
   ],
   [
     'SOS is not an emergency service',
-    'It alerts your college admins and safety contact inside the app. It does not call the police or an ambulance. In an emergency, call 112.',
+    'It alerts your college admins and your college’s safety contact inside the app, not your trusted contact. It does not call the police or an ambulance. In an emergency, call 112.',
   ],
   [
     'What we keep',

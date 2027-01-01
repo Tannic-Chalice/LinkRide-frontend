@@ -82,3 +82,17 @@ it('keeps what was typed when saving fails', async () => {
   expect(text()).toContain('Could not reach the server.');
   expect(find('Name', 'onChangeText').props.value).toBe('Asha');
 });
+
+it('does not let the terms suggest the trusted contact is alerted', async () => {
+  await openLoggedIn();
+  await press('Me');
+  await press('Terms and privacy');
+  expect(text()).toContain('not your trusted contact');
+});
+
+it('says deleting the account removes the trusted contact', async () => {
+  await openLoggedIn();
+  await press('Me');
+  await press('Delete account');
+  expect(text()).toContain('your trusted contact');
+});
