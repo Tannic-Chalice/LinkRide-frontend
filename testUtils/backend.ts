@@ -192,6 +192,8 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
   const [, id] =
     route.match(/^\/(?:bookings|favorites|vehicles)\/([^/]+-\d+)/) ?? [];
   switch (`${method} ${id ? route.replace(id, ':id') : route}`) {
+    case 'POST /devices':
+      return [200, {}];
     case 'GET /college':
       return [
         200,

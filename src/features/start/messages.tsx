@@ -1,10 +1,10 @@
 import React, {useEffect, useState} from 'react';
-import {PermissionsAndroid} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
 import {getCollege, getProfile, sendReport} from '../../services/account';
 import {resendConfirmation, sendPasswordReset} from '../../services/api';
 import {askForLocation} from '../../services/location';
+import {askToNotify, rememberAsked, shouldAsk} from '../../services/push';
 import {logOut} from '../../state/logOut';
 import {Button} from '../../ui/Button';
 import {Field} from '../../ui/Fields';
@@ -14,10 +14,6 @@ import {Title, Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
 import {longDate} from '../../utils/words';
-
-// The app cannot receive pushes until the project has a Firebase
-// google-services.json file. Asking for permission before that is pointless.
-const PUSH_READY = false;
 
 export const CheckEmailScreen = ({
   navigation,
@@ -199,10 +195,10 @@ export const ContactAdminScreen = ({
 export const AllowLocationScreen = ({
   navigation,
 }: ScreenProps<'AllowLocation'>) => {
-  const goHome = () =>
+  const goHome = async () =>
     navigation.reset({
       index: 0,
-      routes: [{name: PUSH_READY ? 'AllowNotifications' : 'Home'}],
+      routes: [{name: (await shouldAsk()) ? 'AllowNotifications' : 'Home'}],
     });
   return (
     <Message
@@ -236,13 +232,17 @@ export const AllowNotificationsScreen = ({
       primary={{
         label: 'Turn on',
         onPress: async () => {
-          await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-          );
+          await askToNotify();
           goHome();
         },
       }}
-      link={{label: 'Not now', onPress: goHome}}
+      link={{
+        label: 'Not now',
+        onPress: async () => {
+          await rememberAsked();
+          goHome();
+        },
+      }}
     />
   );
 };

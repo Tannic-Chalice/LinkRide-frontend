@@ -84,7 +84,7 @@ android {
 
     namespace "com.frontend"
     defaultConfig {
-        applicationId "com.frontend"
+        applicationId "com.linkride.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // The build on GitHub passes these, so each APK gets its own version.
@@ -123,6 +123,12 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+}
+
+// Push notifications need the Firebase file, which is not committed. Without it
+// the app still builds, and just gets no pushes.
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
 }
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)

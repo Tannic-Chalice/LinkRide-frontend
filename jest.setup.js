@@ -32,6 +32,15 @@ jest.mock('react-native-image-crop-picker', () => ({
   openPicker: jest.fn(),
 }));
 
+jest.mock('@react-native-firebase/messaging', () => {
+  const phone = {
+    getToken: jest.fn(async () => 'phone-token'),
+    deleteToken: jest.fn(async () => {}),
+    onTokenRefresh: jest.fn(() => () => {}),
+  };
+  return () => phone;
+});
+
 // Tests run as iOS, where these only print a warning.
 const {StatusBar} = require('react-native');
 StatusBar.setTranslucent = () => {};

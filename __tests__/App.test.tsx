@@ -39,6 +39,8 @@ it('asks for the location when it is not allowed yet', async () => {
   await logIn();
   expect(text()).toContain('Where are\nyou?');
   await press('Not now');
+  expect(text()).toContain('buzz');
+  await press('Not now');
   expect(text()).toContain('To RVCE');
 });
 
