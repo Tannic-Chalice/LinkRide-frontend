@@ -203,6 +203,10 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
     case 'POST /auth/resend-confirmation':
     case 'POST /reports':
       return [204];
+    case 'DELETE /account':
+      return body.password === ' password1 '
+        ? [204]
+        : [400, {message: 'That password is not right'}];
     case 'POST /account/logout-all':
       return [204];
     case 'GET /users/me':

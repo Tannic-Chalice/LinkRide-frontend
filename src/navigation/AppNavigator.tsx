@@ -78,6 +78,7 @@ import WelcomeScreen from '../features/start/WelcomeScreen';
 import EditPlaceScreen from '../features/stuff/EditPlaceScreen';
 import MeScreen from '../features/stuff/MeScreen';
 import MyDetailsScreen from '../features/stuff/MyDetailsScreen';
+import DeleteAccountScreen from '../features/stuff/DeleteAccountScreen';
 import NotificationsScreen, {
   NotificationSettingsScreen,
 } from '../features/stuff/NotificationsScreen';
@@ -207,6 +208,7 @@ const AppNavigator = () => {
         <Stack.Screen name="GetMoney" component={GetMoneyScreen} />
         <Stack.Screen name="Me" component={MeScreen} options={tab} />
         <Stack.Screen name="MyDetails" component={MyDetailsScreen} />
+        <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
         <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
         <Stack.Screen name="EditPlace" component={EditPlaceScreen} />
         <Stack.Screen name="ReorderPlaces" component={ReorderPlacesScreen} />

@@ -1,14 +1,17 @@
 import {Alert} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {afterEach, beforeEach, expect, it, jest} from '@jest/globals';
+import {act} from 'react-test-renderer';
 
 import {
   closeApp,
+  find,
   openLoggedIn,
   press,
   pressAlert,
   reset,
   text,
+  type,
 } from '../testUtils/app';
 import {called, failures} from '../testUtils/backend';
 
@@ -57,4 +60,77 @@ it('stays logged in when the server cannot be reached', async () => {
   await confirmLogOutEverywhere(0);
   expect(text()).toContain('Could not reach the server.');
   expect(await AsyncStorage.getItem('accessToken')).toBe('test-token');
+});
+
+const openDelete = async () => {
+  await openMe();
+  await press('Delete account');
+};
+
+// Opening the app resets the fake backend, so failures are set after it.
+const deleteWith = async (
+  password: string,
+  failure?: [number, string],
+) => {
+  await openDelete();
+  if (failure) {
+    failures['DELETE /account'] = failure;
+  }
+  await type('Password', password);
+  await press('Delete my account');
+};
+
+const token = () => AsyncStorage.getItem('accessToken');
+
+it('deletes the account and forgets the login', async () => {
+  await deleteWith(' password1 ');
+  expect(called('DELETE', '/account')[0].body).toEqual({
+    password: ' password1 ',
+  });
+  expect(await token()).toBeNull();
+  expect(text()).toContain('I already have one');
+});
+
+it('asks for the password before calling the server', async () => {
+  await openDelete();
+  await press('Delete my account');
+  expect(text()).toContain('Enter your password.');
+  expect(called('DELETE', '/account')).toHaveLength(0);
+});
+
+it.each([
+  [400, 'That password is not right'],
+  [409, 'Finish your current ride before deleting your account'],
+  [
+    409,
+    'Make someone else an owner of your college before deleting your account',
+  ],
+  [503, 'Account removal is not set up on this server'],
+])('shows why the server refused (%i %s)', async (status, message) => {
+  await deleteWith('password1', [status, message]);
+  expect(text()).toContain(message);
+  expect(await token()).toBe('test-token');
+});
+
+it('keeps the login if the server cannot be reached to delete', async () => {
+  await deleteWith('password1', [0, '']);
+  expect(text()).toContain('Could not reach the server.');
+  expect(await token()).toBe('test-token');
+});
+
+it('goes to Log in if the account is already gone', async () => {
+  await deleteWith('password1', [401, 'Invalid or expired token']);
+  expect(await token()).toBeNull();
+  expect(text()).toContain('Forgot password?');
+});
+
+it('sends one request for two quick taps', async () => {
+  await openDelete();
+  await type('Password', ' password1 ');
+  await act(async () => {
+    const {onPress} = find('Delete my account', 'onPress').props;
+    onPress();
+    onPress();
+  });
+  expect(called('DELETE', '/account')).toHaveLength(1);
 });

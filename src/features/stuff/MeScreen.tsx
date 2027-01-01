@@ -155,6 +155,13 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
           align="flex-start"
           onPress={confirmLogOutEverywhere}
         />
+        <Link
+          label="Delete account"
+          size={16}
+          color={colors.orange}
+          align="flex-start"
+          onPress={() => navigation.navigate('DeleteAccount')}
+        />
       </View>
     </Screen>
   );
