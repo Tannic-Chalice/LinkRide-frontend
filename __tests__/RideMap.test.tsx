@@ -102,6 +102,20 @@ describe('the map', () => {
     expect(lines()).toEqual([3, 2]);
   });
 
+  const marker = () =>
+    tree.root.find(
+      n => (n.type as unknown) === 'View' && n.props.rotation !== undefined,
+    );
+
+  it('turns the car the way it is going, and keeps that when it stops', async () => {
+    await draw({car: line[1], next: line[4]});
+    await update({car: line[2], next: line[4]});
+    expect(marker().props.rotation).toBeCloseTo(90, 0);
+    expect(marker().props.flat).toBe(true);
+    await update({car: {...line[2]}, next: line[4]});
+    expect(marker().props.rotation).toBeCloseTo(90, 0);
+  });
+
   it('shows where you are when you have allowed it', async () => {
     const map = await draw({});
     expect(map.props.showsUserLocation).toBe(true);
