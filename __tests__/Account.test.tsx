@@ -68,10 +68,7 @@ const openDelete = async () => {
 };
 
 // Opening the app resets the fake backend, so failures are set after it.
-const deleteWith = async (
-  password: string,
-  failure?: [number, string],
-) => {
+const deleteWith = async (password: string, failure?: [number, string]) => {
   await openDelete();
   if (failure) {
     failures['DELETE /account'] = failure;
