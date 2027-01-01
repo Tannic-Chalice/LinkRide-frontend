@@ -217,6 +217,7 @@ const DrivingScreen = ({navigation, route}: ScreenProps<'Driving'>) => {
       polyline={ride.routePolyline}
       stops={[...todo.map(({at}) => at), ride.destination]}
       car={position}
+      mine
       next={heading}
       back
       toast={toast}

@@ -36,6 +36,7 @@ const RideMap = ({
   polyline,
   stops,
   car,
+  mine,
   next,
   own,
   bottom,
@@ -43,6 +44,8 @@ const RideMap = ({
   polyline?: string | null;
   stops: LatLng[];
   car?: LatLng;
+  // The car is this phone, which Google's blue dot already shows.
+  mine?: boolean;
   // Where the car is heading now. With a car, the camera keeps both in view.
   next?: LatLng;
   // Where this rider gets in and out. The rest of the route is drawn faintly.
@@ -124,7 +127,7 @@ const RideMap = ({
           />
         </Marker>
       ))}
-      {car && <CarMarker car={car} />}
+      {car && !(mine && allowed) && <CarMarker car={car} route={route} />}
     </MapView>
   );
 

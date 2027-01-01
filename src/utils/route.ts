@@ -41,3 +41,51 @@ export const bearing = (from: LatLng, to: LatLng): number => {
     Math.PI;
   return (degrees + 360) % 360;
 };
+
+export type OnRoute = {
+  place: LatLng;
+  // The stretch it is on: from this point of the route to the one after.
+  index: number;
+  heading: number;
+};
+
+// The nearest spot on the route, unless the route is further off than 'within'
+// meters, as it is when the driver takes another road.
+export const snap = (
+  route: LatLng[],
+  place: LatLng,
+  within: number,
+): OnRoute | undefined => {
+  let best: OnRoute | undefined;
+  let closest = within;
+  // A degree of longitude is shorter than one of latitude.
+  const narrow = Math.cos(radians(place.latitude));
+  for (let index = 0; index + 1 < route.length; index++) {
+    const [a, b] = [route[index], route[index + 1]];
+    const x = (b.longitude - a.longitude) * narrow;
+    const y = b.latitude - a.latitude;
+    const length = x * x + y * y;
+    const along = length
+      ? ((place.longitude - a.longitude) * narrow * x +
+          (place.latitude - a.latitude) * y) /
+        length
+      : 0;
+    const share = Math.min(1, Math.max(0, along));
+    const spot = {
+      latitude: a.latitude + share * y,
+      longitude: a.longitude + share * (b.longitude - a.longitude),
+    };
+    const away = metersBetween(spot, place);
+    if (away <= closest) {
+      closest = away;
+      best = {place: spot, index, heading: bearing(a, b)};
+    }
+  }
+  return best;
+};
+
+// The points of the route passed in going from one stretch to another.
+export const corners = (route: LatLng[], from: number, to: number) =>
+  from <= to
+    ? route.slice(from + 1, to + 1)
+    : route.slice(to + 1, from + 1).reverse();
