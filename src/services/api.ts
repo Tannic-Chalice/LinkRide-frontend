@@ -91,7 +91,9 @@ export const request = async <T>(
 ): Promise<T> => {
   const {method = 'GET', body, signedIn = true} = options;
   const headers: Record<string, string> = {};
-  if (body) {
+  // A form, as for a photo, sets its own type and goes as it is.
+  const form = body instanceof FormData;
+  if (body && !form) {
     headers['Content-Type'] = 'application/json';
   }
   if (signedIn) {
@@ -109,7 +111,7 @@ export const request = async <T>(
     response = await fetch(`${API_URL}${path}`, {
       method,
       headers,
-      body: body && JSON.stringify(body),
+      body: form ? body : body && JSON.stringify(body),
       signal: controller.signal,
     });
     text = await response.text();

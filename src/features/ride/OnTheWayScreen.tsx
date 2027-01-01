@@ -120,7 +120,7 @@ const OnTheWayScreen = ({navigation, route}: ScreenProps<'OnTheWay'>) => {
         )}
       </View>
       <View style={styles.person}>
-        <Avatar name={ride.driverName} size={48} />
+        <Avatar name={ride.driverName} userId={ride.driverId} size={48} />
         <View style={styles.flex}>
           <Txt size={16} weight="semibold" color={colors.white}>
             {ride.driverName}

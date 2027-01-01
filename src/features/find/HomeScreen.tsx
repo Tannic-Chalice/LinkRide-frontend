@@ -163,7 +163,11 @@ const RidesHome = ({
             accessibilityRole="button"
             accessibilityLabel="My profile"
             onPress={() => navigation.navigate('Me')}>
-            <Avatar name={top?.profile.fullName ?? ''} size={48} />
+            <Avatar
+              name={top?.profile.fullName ?? ''}
+              userId={top?.profile.id}
+              size={48}
+            />
           </Pressable>
         </View>
       </View>

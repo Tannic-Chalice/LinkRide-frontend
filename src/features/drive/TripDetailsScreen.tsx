@@ -47,7 +47,7 @@ const TripDetailsScreen = ({navigation, route}: ScreenProps<'TripDetails'>) => {
       </View>
       {riders.map(({bookingId, passengerName, passengerPhone, ...booking}) => (
         <View key={bookingId} style={styles.rider}>
-          <Avatar name={passengerName} size={46} />
+          <Avatar name={passengerName} userId={booking.passengerId} size={46} />
           <View style={styles.flex}>
             <Txt size={16} weight="semibold" numberOfLines={1}>
               {passengerName}
@@ -66,6 +66,7 @@ const TripDetailsScreen = ({navigation, route}: ScreenProps<'TripDetails'>) => {
                 navigation.navigate('RemoveRider', {
                   bookingId,
                   name: passengerName,
+                  userId: booking.passengerId,
                 })
               }
             />
@@ -156,9 +157,9 @@ export const CancelMyRideScreen = ({
       <Txt size={15} style={styles.lead}>
         Every rider on it loses their seat and is told.
       </Txt>
-      {data?.riders.map(({bookingId, passengerName}) => (
+      {data?.riders.map(({bookingId, passengerName, passengerId}) => (
         <View key={bookingId} style={styles.loser}>
-          <Avatar name={passengerName} size={48} />
+          <Avatar name={passengerName} userId={passengerId} size={48} />
           <Txt size={16} weight="semibold">
             {passengerName}
           </Txt>
@@ -172,12 +173,13 @@ export const RemoveRiderScreen = ({
   navigation,
   route,
 }: ScreenProps<'RemoveRider'>) => {
-  const {bookingId, name} = route.params;
+  const {bookingId, name, userId} = route.params;
   const {toast, busy, run} = useAction();
   return (
     <Message
       color={colors.pink}
       person={name}
+      personId={userId}
       title={`Remove\n${first(name)}?`}
       back
       body="Their seat opens up again and they are told."

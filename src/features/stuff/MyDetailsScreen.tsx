@@ -1,9 +1,7 @@
 import React, {useState} from 'react';
-import {StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
 import {getProfile, Profile, saveProfile} from '../../services/account';
-import Avatar from '../../ui/Avatar';
 import {Button} from '../../ui/Button';
 import {Choices, Field, Stack} from '../../ui/Fields';
 import {Loading, Problem} from '../../ui/Message';
@@ -11,6 +9,7 @@ import Screen, {useAction} from '../../ui/Screen';
 import {Title} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
+import PhotoPicker from './PhotoPicker';
 
 const GENDERS = ['Female', 'Male', 'Other'] as const;
 
@@ -57,9 +56,7 @@ const Details = ({
         />
       }>
       <Title size={44}>My details</Title>
-      <View style={styles.photo}>
-        <Avatar name={fullName} size={104} />
-      </View>
+      <PhotoPicker userId={profile.id} name={fullName} run={run} />
       <Stack gap={10}>
         <Field
           label="Name"
@@ -103,9 +100,5 @@ const Details = ({
     </Screen>
   );
 };
-
-const styles = StyleSheet.create({
-  photo: {alignItems: 'center', marginVertical: 26},
-});
 
 export default MyDetailsScreen;

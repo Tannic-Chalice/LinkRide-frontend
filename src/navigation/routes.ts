@@ -49,7 +49,13 @@ export type Routes = {
   InRide: {bookingId: string};
   ShareTrip: {bookingId: string};
   Arrived: {bookingId: string};
-  Rate: {bookingId: string; name: string; rider?: boolean; next?: RatePerson[]};
+  Rate: {
+    bookingId: string;
+    name: string;
+    userId?: string;
+    rider?: boolean;
+    next?: RatePerson[];
+  };
 
   // Your stuff
   Trips: undefined;
@@ -88,13 +94,17 @@ export type Routes = {
   EnterCode: {bookingId: string; name: string};
   CodeLocked: {bookingId: string; name: string};
   CancelMyRide: {rideId: string};
-  RemoveRider: {bookingId: string; name: string};
+  RemoveRider: {bookingId: string; name: string; userId?: string};
   Driving: {rideId: string};
-  NoShow: {bookingId: string; name: string};
+  NoShow: {bookingId: string; name: string; userId?: string};
   CollectPayment: {rideId: string};
 };
 
-export type RatePerson = {bookingId: string; name: string};
+export type RatePerson = {
+  bookingId: string;
+  name: string;
+  userId?: string;
+};
 
 export type Nav = NativeStackNavigationProp<Routes>;
 

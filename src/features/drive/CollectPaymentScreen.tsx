@@ -36,10 +36,13 @@ const CollectPaymentScreen = ({
   const owing = riders.find(({paymentReceivedAt}) => !paymentReceivedAt);
 
   const finish = () => {
-    const [person, ...next] = riders.map(({bookingId, passengerName}) => ({
-      bookingId,
-      name: passengerName,
-    }));
+    const [person, ...next] = riders.map(
+      ({bookingId, passengerName, passengerId}) => ({
+        bookingId,
+        name: passengerName,
+        userId: passengerId,
+      }),
+    );
     if (person) {
       navigation.replace('Rate', {...person, rider: true, next});
     } else {
@@ -59,7 +62,11 @@ const CollectPaymentScreen = ({
       <View style={styles.list}>
         {riders.map(booking => (
           <View key={booking.bookingId} style={styles.rider}>
-            <Avatar name={booking.passengerName} size={56} />
+            <Avatar
+              name={booking.passengerName}
+              userId={booking.passengerId}
+              size={56}
+            />
             <View style={styles.flex}>
               <Txt size={16} weight="semibold" numberOfLines={1}>
                 {booking.passengerName}

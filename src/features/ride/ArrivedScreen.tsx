@@ -38,7 +38,11 @@ const ArrivedScreen = ({navigation, route}: ScreenProps<'Arrived'>) => {
                 if (!paid) {
                   await markPaid(bookingId);
                 }
-                navigation.replace('Rate', {bookingId, name});
+                navigation.replace('Rate', {
+                  bookingId,
+                  name,
+                  userId: data.ride.driverId,
+                });
               })
             }
           />
@@ -52,7 +56,7 @@ const ArrivedScreen = ({navigation, route}: ScreenProps<'Arrived'>) => {
         {'You’re\nthere.'}
       </Title>
       <View style={styles.card}>
-        <Avatar name={name} size={72} />
+        <Avatar name={name} userId={data.ride.driverId} size={72} />
         <Txt size={18} weight="semibold">
           {paid ? `You paid ${first(name)}` : `Pay ${first(name)}`}
         </Txt>

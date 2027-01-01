@@ -17,7 +17,8 @@ class MainActivity : ReactActivity() {
 
   // The splash is a native view, so it plays while JavaScript is still loading.
   override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
+    // Screens cannot be restored after Android closes the app, such as while the camera is open.
+    super.onCreate(null)
     splash =
         LoaderView(this).also {
           it.play()

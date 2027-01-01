@@ -22,6 +22,8 @@ type Props = {
   iconColor?: string;
   // Shows a person instead of an icon.
   person?: string;
+  // Whose photo to show for them.
+  personId?: string;
   // False keeps the icon still, such as when asking before deleting.
   action?: boolean;
   // Repeats the icon's action, for screens that are still waiting.
@@ -46,6 +48,7 @@ const Message = ({
   circle = colors.ink,
   iconColor = color,
   person,
+  personId,
   action = true,
   loop,
   title,
@@ -107,7 +110,7 @@ const Message = ({
             {action && icon === 'checkBig' && <Burst />}
             <Pop>
               {person ? (
-                <Avatar name={person} size={120} />
+                <Avatar name={person} userId={personId} size={120} />
               ) : (
                 <View style={[styles.circle, {backgroundColor: circle}]}>
                   {action ? (

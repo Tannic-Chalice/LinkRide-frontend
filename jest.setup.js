@@ -27,6 +27,11 @@ jest.mock('@react-native-community/geolocation', () => ({
   clearWatch: jest.fn(),
 }));
 
+jest.mock('react-native-image-crop-picker', () => ({
+  openCamera: jest.fn(),
+  openPicker: jest.fn(),
+}));
+
 // Tests run as iOS, where these only print a warning.
 const {StatusBar} = require('react-native');
 StatusBar.setTranslucent = () => {};

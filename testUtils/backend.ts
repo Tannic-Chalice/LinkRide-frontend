@@ -78,6 +78,8 @@ export const booking = (
 });
 
 const newState = () => ({
+  // Photo links by user id.
+  photos: {} as Record<string, string>,
   contact: null as {name: string; phone: string} | null,
   profile: {
     id: 'u-1',
@@ -220,6 +222,12 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
     case 'DELETE /safety/trusted-contact':
       state.contact = null;
       return [204];
+    case 'PUT /account/photo':
+      state.photos[state.profile.id] = 'https://files/new.jpg';
+      return [200, {url: 'https://files/new.jpg'}];
+    case 'DELETE /account/photo':
+      delete state.photos[state.profile.id];
+      return [204];
     case 'GET /users/me':
       return [200, state.profile];
     case 'PATCH /users/me':
@@ -318,8 +326,14 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
       return body.otp === '482107'
         ? setStatus(id, 'CHECKED_IN')
         : [400, {message: 'Incorrect OTP, 4 attempt(s) remaining'}];
-    default:
+    default: {
+      const photo = route.match(/^\/users\/([^/]+)\/photo$/);
+      if (method === 'GET' && photo) {
+        const url = state.photos[photo[1]];
+        return url ? [200, {url}] : [404, {message: 'No photo'}];
+      }
       return [404, {message: `No endpoint matches ${method} ${path}`}];
+    }
   }
 };
 
@@ -331,7 +345,11 @@ export const resetBackend = () => {
     const call: Call = {
       method: options.method,
       path: String(url).replace(/^https?:\/\/[^/]+\/api\/v1/, ''),
-      body: options.body && JSON.parse(options.body),
+      // A photo upload is a form, not text.
+      body:
+        typeof options.body === 'string'
+          ? JSON.parse(options.body)
+          : options.body,
       token: options.headers.Authorization,
     };
     calls.push(call);
