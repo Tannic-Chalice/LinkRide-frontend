@@ -203,6 +203,8 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
     case 'POST /auth/resend-confirmation':
     case 'POST /reports':
       return [204];
+    case 'POST /account/logout-all':
+      return [204];
     case 'GET /users/me':
       return [200, state.profile];
     case 'PATCH /users/me':

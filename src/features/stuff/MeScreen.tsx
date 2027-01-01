@@ -1,16 +1,16 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {Alert, Pressable, StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
+import {logOutEverywhere} from '../../services/account';
 import {loadMe} from '../../services/screens';
 import {logOut} from '../../state/logOut';
 import {formatPlate} from '../../services/vehicles';
-import {setMode} from '../../state/mode';
 import {openCar} from '../../state/offer';
 import Avatar from '../../ui/Avatar';
 import {Link} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
-import Screen from '../../ui/Screen';
+import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
 import {colors, textOn} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
@@ -18,6 +18,7 @@ import {money} from '../../utils/words';
 
 const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
   const {data, error, reload, retry} = useLoad(loadMe, undefined, 'me');
+  const {toast, run} = useAction();
   if (error) {
     return <Problem error={error} onRetry={retry} />;
   }
@@ -58,8 +59,29 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
     </Pressable>
   );
 
+  const leave = async () => {
+    await logOut();
+    navigation.reset({index: 0, routes: [{name: 'Welcome'}]});
+  };
+  const confirmLogOutEverywhere = () =>
+    Alert.alert(
+      'Log out of all devices?',
+      'You will be logged out on this phone too.',
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Log out',
+          onPress: () =>
+            run(async () => {
+              await logOutEverywhere();
+              await leave();
+            }),
+        },
+      ],
+    );
+
   return (
-    <Screen color={colors.pink} tab="Me" onRefresh={reload}>
+    <Screen color={colors.pink} tab="Me" toast={toast} onRefresh={reload}>
       <View style={styles.photo}>
         <Avatar
           name={profile.fullName}
@@ -124,11 +146,14 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
           size={16}
           color={colors.orange}
           align="flex-start"
-          onPress={async () => {
-            await logOut();
-            setMode('riding');
-            navigation.reset({index: 0, routes: [{name: 'Welcome'}]});
-          }}
+          onPress={leave}
+        />
+        <Link
+          label="Log out of all devices"
+          size={16}
+          color={colors.orange}
+          align="flex-start"
+          onPress={confirmLogOutEverywhere}
         />
       </View>
     </Screen>
