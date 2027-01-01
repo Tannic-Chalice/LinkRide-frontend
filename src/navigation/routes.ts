@@ -59,6 +59,7 @@ export type Routes = {
   GetMoney: undefined;
   Me: undefined;
   MyDetails: undefined;
+  TrustedContact: undefined;
   DeleteAccount: undefined;
   SavedPlaces: undefined;
   EditPlace: {place?: Favorite} | undefined;

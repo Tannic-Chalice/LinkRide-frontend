@@ -27,7 +27,7 @@ const sections = [
   ],
   [
     'What we keep',
-    'Your name, college email, phone number, gender if you give it, your car details, your rides, saved places, reports, and location while a ride is tracked or when you raise SOS.',
+    'Your name, college email, phone number, gender if you give it, your car details, the name and phone number of a trusted contact if you add one, your rides, saved places, reports, and location while a ride is tracked or when you raise SOS.',
   ],
   [
     'Who sees it',
