@@ -74,6 +74,7 @@ import {
 } from '../features/start/messages';
 import SignUpScreen from '../features/start/SignUpScreen';
 import TermsScreen from '../features/start/TermsScreen';
+import UpdateScreen from '../features/start/UpdateScreen';
 import WelcomeScreen from '../features/start/WelcomeScreen';
 import EditPlaceScreen from '../features/stuff/EditPlaceScreen';
 import MeScreen from '../features/stuff/MeScreen';
@@ -102,6 +103,7 @@ import {
 } from '../services/api';
 import {restore} from '../services/cache';
 import {getAuthData} from '../services/storage';
+import {checkForUpdate} from '../services/update';
 import {loadMode} from '../state/mode';
 import {hideSplash} from '../ui/Loader';
 import {colors} from '../ui/theme';
@@ -128,6 +130,15 @@ const firstScreens = async (): Promise<InitialState> => {
     : {routes: [{name: 'Home'}]};
 };
 
+// Asks once each time the app opens.
+const onReady = async () => {
+  hideSplash();
+  const update = await checkForUpdate();
+  if (update && navigationRef.isReady()) {
+    navigationRef.navigate('Update', update);
+  }
+};
+
 const AppNavigator = () => {
   const [initialState, setInitialState] = useState<InitialState>();
 
@@ -149,10 +160,11 @@ const AppNavigator = () => {
     <NavigationContainer
       ref={navigationRef}
       initialState={initialState}
-      onReady={hideSplash}>
+      onReady={onReady}>
       <Stack.Navigator
         screenOptions={{headerShown: false, animation: 'slide_from_right'}}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
+        <Stack.Screen name="Update" component={UpdateScreen} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
         <Stack.Screen name="Terms" component={TermsScreen} />
         <Stack.Screen name="CheckEmail" component={CheckEmailScreen} />

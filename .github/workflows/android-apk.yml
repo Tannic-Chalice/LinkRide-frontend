@@ -39,6 +39,10 @@ jobs:
           fi
           echo "MAPS_API_KEY=$MAPS_API_KEY" >> android/local.properties
 
+      # The app compares this with the latest release to offer an update
+      - name: Stamp the build number into the app
+        run: echo "export const BUILD: number = ${{ github.run_number }};" > src/version.ts
+
       - name: Build the APK
         working-directory: android
         run: |

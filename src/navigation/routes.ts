@@ -19,6 +19,7 @@ export type Routes = {
   ForgotPassword: undefined;
   ResetSent: undefined;
   AccountPaused: undefined;
+  Update: {version: string; url: string};
   ContactAdmin: undefined;
   AllowLocation: undefined;
   AllowNotifications: undefined;
