@@ -174,6 +174,8 @@ export const searchRides = async (
       timeToleranceMinutes: tolerance,
       maxWalkToPickupMeters: options.walkToPickup,
       maxWalkFromDropMeters: options.walkFromDrop,
+      // Without this the server only offers rides within a walk.
+      meetingPoints: true,
     },
   });
   // A server that sends arrival times has already put them in order.
@@ -190,14 +192,16 @@ export const requestSeat = (
   meetName?: string,
 ) => {
   const atDrop = meetsAtDrop(match);
+  // Better a vague label than one that sends the driver to the wrong place.
+  const meeting = match.meetPoint && (meetName ?? 'Pinned place');
   return request<Booking>(`/rides/${match.rideId}/bookings`, {
     method: 'POST',
     body: {
       seatsRequested: search.options.seats,
       pickup: match.pickup,
       drop: match.drop,
-      pickupLabel: (!atDrop && meetName) || search.origin.name,
-      dropLabel: (atDrop && meetName) || search.destination.name,
+      pickupLabel: (!atDrop && meeting) || search.origin.name,
+      dropLabel: (atDrop && meeting) || search.destination.name,
     },
   });
 };

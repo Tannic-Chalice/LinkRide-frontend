@@ -1,7 +1,7 @@
 import {afterEach, expect, it} from '@jest/globals';
 
 import {closeApp, openLoggedIn, press, text} from '../testUtils/app';
-import {booking, called, state} from '../testUtils/backend';
+import {booking, called, failures, state} from '../testUtils/backend';
 
 afterEach(closeApp);
 
@@ -53,6 +53,29 @@ it('names the meeting point and asks for a seat there', async () => {
   const {body} = called('POST', '/rides/ride-1/bookings')[0];
   expect(body.pickup).toEqual(meetPoint);
   expect(body.pickupLabel).toBe('Nagarbhavi Circle');
+});
+
+it('tells the server it can show meeting points', async () => {
+  await openLoggedIn('riding', meet);
+  await search();
+  expect(called('POST', '/rides/search')[0].body.meetingPoints).toBe(true);
+});
+
+it('says auto for a later ride on the home screen', async () => {
+  await openLoggedIn('riding', backend => {
+    meet(backend);
+    backend.matches.push({...backend.matches[0], rideId: 'ride-2'});
+  });
+  expect(text()).not.toContain('min walk');
+});
+
+it('does not call the meeting point by where you searched from', async () => {
+  await openLoggedIn('riding', meet);
+  failures['GET /geocode?lat=12.955&lng=77.505'] = [503, 'Down'];
+  await press('Grab this seat');
+  await press('Ask Priya for a seat');
+  const {body} = called('POST', '/rides/ride-1/bookings')[0];
+  expect(body.pickupLabel).toBe('Pinned place');
 });
 
 it('tells the driver what a request costs them', async () => {

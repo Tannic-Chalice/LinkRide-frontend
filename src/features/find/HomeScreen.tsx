@@ -284,7 +284,7 @@ const RidesHome = ({
             }
             title={match.driverName}
             text={[
-              goingHome ? match.originName : walk(match.walkToPickupMeters),
+              goingHome ? match.originName : getThere(match),
               day(match.pickupTime) !== 'today' &&
                 capitalize(day(match.pickupTime)),
             ]
