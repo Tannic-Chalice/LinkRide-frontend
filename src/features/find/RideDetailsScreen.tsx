@@ -4,6 +4,7 @@ import {StyleSheet, View} from 'react-native';
 import {ScreenProps} from '../../navigation/routes';
 import {placeAt} from '../../services/places';
 import {meetsAtDrop, requestSeat} from '../../services/rides';
+import {getJourneys} from '../../services/transit';
 import {formatPlate} from '../../services/vehicles';
 import Avatar from '../../ui/Avatar';
 import {Button} from '../../ui/Button';
@@ -15,6 +16,7 @@ import {colors} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
 import {parseDate} from '../../utils/date';
 import {clock, first, money, plural, walk} from '../../utils/words';
+import Journeys from './Journeys';
 
 const RideDetailsScreen = ({navigation, route}: ScreenProps<'RideDetails'>) => {
   const {match, search} = route.params;
@@ -26,6 +28,17 @@ const RideDetailsScreen = ({navigation, route}: ScreenProps<'RideDetails'>) => {
   const {data: meeting} = useLoad(async () =>
     meetPoint ? placeAt(meetPoint.latitude, meetPoint.longitude) : null,
   );
+
+  // Worth showing only when the meeting point is more than a walk away. The
+  // ride can be asked for without it.
+  const {data: journeys} = useLoad(async () => {
+    if (!meetPoint || match.meetBy !== 'AUTO') {
+      return null;
+    }
+    return atDrop
+      ? getJourneys(meetPoint, search.destination, {leaveAt: match.dropTime})
+      : getJourneys(search.origin, meetPoint, {arriveBy: match.pickupTime});
+  });
 
   const ask = () =>
     run(async () => {
@@ -111,6 +124,12 @@ const RideDetailsScreen = ({navigation, route}: ScreenProps<'RideDetails'>) => {
                 bottom={0}
               />
             </View>
+            {!!journeys?.length && (
+              <Journeys
+                journeys={journeys}
+                end={atDrop ? search.destination.name : 'the meeting point'}
+              />
+            )}
           </View>
         )}
         <View style={styles.car}>
