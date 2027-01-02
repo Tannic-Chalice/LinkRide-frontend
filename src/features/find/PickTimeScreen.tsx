@@ -18,7 +18,14 @@ const STEP = 5;
 // How far to drag for each step.
 const STEP_WIDTH = 14;
 const TICKS = 25;
-const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// The usual times to and from college, so most rides need no dragging.
+const USUAL = [
+  {label: '8 am', hour: 8},
+  {label: '9 am', hour: 9},
+  {label: '1 pm', hour: 13},
+  {label: '5 pm', hour: 17},
+];
 
 const withDay = (time: Date, date: Date) =>
   new Date(
@@ -74,6 +81,15 @@ const PickTimeScreen = ({navigation, route}: ScreenProps<'PickTime'>) => {
       setTime(next);
     }
   };
+
+  const morning = time.getHours() < 12;
+  const halfDay = (toMorning: boolean) => {
+    if (toMorning !== morning) {
+      move(((toMorning ? -12 : 12) * 60) / STEP, time);
+    }
+  };
+  const usual = (hour: number) =>
+    new Date(time.getFullYear(), time.getMonth(), time.getDate(), hour);
 
   // Counts the rides once the time has settled.
   useEffect(() => {
@@ -160,7 +176,7 @@ const PickTimeScreen = ({navigation, route}: ScreenProps<'PickTime'>) => {
         Leaving when?
       </Title>
       <View style={styles.days}>
-        {days.map(date => {
+        {days.map((date, index) => {
           const selected = date.getDate() === time.getDate();
           return (
             <Pressable
@@ -174,7 +190,11 @@ const PickTimeScreen = ({navigation, route}: ScreenProps<'PickTime'>) => {
                 size={12}
                 weight="semibold"
                 color={selected ? colors.white : colors.ink}>
-                {LETTERS[date.getDay()]}
+                {index === 0
+                  ? 'Today'
+                  : index === 1
+                  ? 'Tmrw'
+                  : WEEKDAYS[date.getDay()]}
               </Txt>
               <Title size={22} color={selected ? colors.lime : colors.ink}>
                 {date.getDate()}
@@ -183,40 +203,93 @@ const PickTimeScreen = ({navigation, route}: ScreenProps<'PickTime'>) => {
           );
         })}
       </View>
-      <View
-        {...pan.panHandlers}
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel="Time"
-        accessibilityValue={{text: `${clock(time)} ${partOfDay(time)}`}}
-        accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]}
-        onAccessibilityAction={({nativeEvent}) =>
-          move(nativeEvent.actionName === 'increment' ? 1 : -1, time)
-        }>
-        <Title size={150} center lines={1} style={styles.time}>
+      <View style={styles.usual}>
+        {USUAL.map(({label, hour}) => {
+          const at = usual(hour);
+          const gone = at.getTime() <= Date.now();
+          const selected = at.getTime() === time.getTime();
+          return (
+            <Pressable
+              key={label}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              accessibilityState={{disabled: gone}}
+              disabled={gone}
+              onPress={() => setTime(at)}
+              style={[
+                styles.chip,
+                selected && styles.chipOn,
+                gone && styles.gone,
+              ]}>
+              <Txt
+                size={15}
+                weight="semibold"
+                color={selected ? colors.lime : colors.ink}>
+                {label}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View {...pan.panHandlers}>
+        <Title size={120} center lines={1} style={styles.time}>
           {clock(time)}
         </Title>
-        <Txt size={17} center>
-          {partOfDay(time) === 'night' ? 'at' : 'in the'} {partOfDay(time)}
-        </Txt>
-        <View style={styles.ruler}>
+        <View style={styles.halves}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="15 minutes earlier"
+            onPress={() => move(-15 / STEP, time)}
+            style={styles.nudge}>
+            <Txt size={15} weight="semibold">
+              −15
+            </Txt>
+          </Pressable>
+          {[true, false].map(am => (
+            <Pressable
+              key={String(am)}
+              accessibilityRole="radio"
+              accessibilityLabel={am ? 'AM' : 'PM'}
+              accessibilityState={{selected: am === morning}}
+              onPress={() => halfDay(am)}
+              style={[styles.half, am === morning && styles.chipOn]}>
+              <Txt
+                size={15}
+                weight="bold"
+                color={am === morning ? colors.lime : colors.ink}>
+                {am ? 'AM' : 'PM'}
+              </Txt>
+            </Pressable>
+          ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="15 minutes later"
+            onPress={() => move(15 / STEP, time)}
+            style={styles.nudge}>
+            <Txt size={15} weight="semibold">
+              +15
+            </Txt>
+          </Pressable>
+        </View>
+        <View
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel="Time"
+          accessibilityValue={{text: `${clock(time)} ${partOfDay(time)}`}}
+          accessibilityActions={[{name: 'increment'}, {name: 'decrement'}]}
+          onAccessibilityAction={({nativeEvent}) =>
+            move(nativeEvent.actionName === 'increment' ? 1 : -1, time)
+          }
+          style={styles.ruler}>
           {Array.from({length: TICKS}, (_, index) => {
             const tick = new Date(
               time.getTime() + (firstTick + index) * STEP * MINUTE,
             );
             const height =
-              tick.getMinutes() === 0 ? 48 : tick.getMinutes() % 15 ? 26 : 38;
+              tick.getMinutes() === 0 ? 44 : tick.getMinutes() % 15 ? 24 : 34;
             return <View key={index} style={[styles.tick, {height}]} />;
           })}
           <View style={styles.marker} />
-        </View>
-        <View style={styles.hours}>
-          <Txt size={13} weight="semibold">
-            {clock(new Date(time.getTime() - 60 * MINUTE))}
-          </Txt>
-          <Txt size={13} weight="semibold">
-            {clock(new Date(time.getTime() + 60 * MINUTE))}
-          </Txt>
         </View>
       </View>
     </Screen>
@@ -228,18 +301,52 @@ const styles = StyleSheet.create({
   days: {flexDirection: 'row', gap: 7},
   day: {
     flex: 1,
-    height: 76,
-    borderRadius: 26,
+    height: 64,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
     backgroundColor: 'rgba(255, 255, 255, 0.45)',
   },
   dayOn: {backgroundColor: colors.ink},
-  time: {marginTop: 38, marginBottom: 6},
+  usual: {flexDirection: 'row', gap: 7, marginTop: 10},
+  chip: {
+    flexGrow: 1,
+    height: 42,
+    paddingHorizontal: 14,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.45)',
+  },
+  chipOn: {backgroundColor: colors.ink},
+  gone: {opacity: 0.35},
+  time: {marginTop: 8},
+  halves: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  nudge: {
+    width: 64,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.ink,
+  },
+  half: {
+    width: 72,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.45)',
+  },
   ruler: {
-    height: 84,
-    marginTop: 26,
+    height: 72,
+    marginTop: 10,
     marginHorizontal: -4,
     flexDirection: 'row',
     alignItems: 'center',
@@ -252,11 +359,10 @@ const styles = StyleSheet.create({
     left: '50%',
     marginLeft: -3,
     width: 6,
-    height: 84,
+    height: 72,
     borderRadius: 3,
     backgroundColor: colors.white,
   },
-  hours: {flexDirection: 'row', justifyContent: 'space-between', marginTop: 8},
 });
 
 export default PickTimeScreen;
