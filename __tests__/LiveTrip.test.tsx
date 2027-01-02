@@ -209,7 +209,7 @@ describe('opening the app', () => {
   it('ignores a late answer once you have left Home', async () => {
     await openLoggedIn('riding', slowBookings);
     await wait(2000);
-    await press('My profile');
+    await press('Me');
     await wait(3000);
     expect(inCar()).toBe(false);
   });

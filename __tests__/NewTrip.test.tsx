@@ -1,6 +1,13 @@
-import {afterEach, expect, it} from '@jest/globals';
+import {afterEach, expect, it, jest} from '@jest/globals';
 
-import {closeApp, openLoggedIn, press, text, type} from '../testUtils/app';
+import {
+  closeApp,
+  openLoggedIn,
+  press,
+  text,
+  type,
+  wait,
+} from '../testUtils/app';
 import {called, car, failures} from '../testUtils/backend';
 
 afterEach(closeApp);
@@ -61,6 +68,7 @@ it('adds a car first when there is none', async () => {
   await openLoggedIn('riding', backend => {
     backend.vehicles = [];
   });
+  await press('Drive');
   await press('Offer a ride');
   await press('Send for approval');
   expect(text()).toContain('Fill in every field.');
@@ -85,6 +93,7 @@ it('says when the number plate is taken', async () => {
     backend.vehicles = [];
   });
   failures['POST /vehicles'] = [409, 'Duplicate'];
+  await press('Drive');
   await press('Offer a ride');
   await type('Number plate', 'KA05MN8821');
   await press('Make and model');
@@ -99,6 +108,7 @@ it('shows why a car was turned down and sends it again', async () => {
   await openLoggedIn('riding', backend => {
     backend.vehicles = [car('REJECTED')];
   });
+  await press('Drive');
   await press('Offer a ride');
   expect(text()).toContain('The number plate looks wrong.');
   await press('Fix and send again');
@@ -107,4 +117,32 @@ it('shows why a car was turned down and sends it again', async () => {
   expect(called('PUT', '/vehicles/car-1')[0].body.numberPlate).toBe(
     'KA04BS1235',
   );
+});
+
+it('opens the driving side from the + button', async () => {
+  await openLoggedIn('riding');
+  await press('Drive');
+  expect(text()).toContain('Your next drive');
+  expect(text()).not.toContain('Each rider pays about');
+});
+
+it('shows the approved car from My car', async () => {
+  await openLoggedIn('riding');
+  await press('Me');
+  await press('My car');
+  expect(text()).toContain('Seats for riders');
+});
+
+it('checks a searched place on the map before using it', async () => {
+  jest.useFakeTimers();
+  await openLoggedIn('riding');
+  await press('Search');
+  await press('From');
+  await type('From', 'Nagarbhavi');
+  await wait(700);
+  await press('Nagarbhavi Circle');
+  expect(text()).toContain('Move the map to set the pin');
+  await press('Use this spot');
+  expect(text()).not.toContain('Move the map to set the pin');
+  jest.useRealTimers();
 });

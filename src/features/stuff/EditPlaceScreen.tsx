@@ -1,6 +1,5 @@
-import React, {useRef, useState} from 'react';
+import React, {useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
-import MapView, {PROVIDER_GOOGLE} from 'react-native-maps';
 
 import {ScreenProps} from '../../navigation/routes';
 import {getCollege} from '../../services/account';
@@ -9,6 +8,7 @@ import {getPosition} from '../../services/location';
 import {Place, placeAt} from '../../services/places';
 import {Button, Link} from '../../ui/Button';
 import {Field, Stack} from '../../ui/Fields';
+import PinPicker from '../../ui/PinPicker';
 import PlaceRow from '../../ui/PlaceRow';
 import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
@@ -23,38 +23,27 @@ const EditPlaceScreen = ({navigation, route}: ScreenProps<'EditPlace'>) => {
     saved && toPlace(saved),
   );
   const [address, setAddress] = useState(saved?.address ?? '');
-  const [map, setMap] = useState<{latitude: number; longitude: number}>();
+  const [pinning, setPinning] = useState<Place>();
   const search = usePlaceSearch();
   const {toast, show, busy, run} = useAction();
-  const lookup = useRef(0);
 
   const choose = (chosen: Place) => {
     setPlace(chosen);
     setAddress(chosen.address);
     search.setQuery('');
-    setMap(undefined);
+    setPinning(undefined);
   };
 
   const openMap = async () => {
-    const start = place ?? (await getPosition()) ?? (await getCollege()).campus;
-    setMap({latitude: start.latitude, longitude: start.longitude});
-    if (!place) {
-      await drop(start.latitude, start.longitude);
+    if (place) {
+      return setPinning(place);
     }
-  };
-
-  // The pin stays in the middle while the map moves under it.
-  const drop = async (latitude: number, longitude: number) => {
-    const id = ++lookup.current;
-    try {
-      const found = await placeAt(latitude, longitude);
-      if (id === lookup.current) {
-        setPlace(found);
-        setAddress(found.address);
-      }
-    } catch (error) {
-      show(error);
-    }
+    const position = await getPosition();
+    setPinning(
+      position
+        ? await placeAt(position.latitude, position.longitude)
+        : (await getCollege()).campus,
+    );
   };
 
   const save = () => {
@@ -114,43 +103,32 @@ const EditPlaceScreen = ({navigation, route}: ScreenProps<'EditPlace'>) => {
           <PlaceRow
             key={`${result.latitude},${result.longitude}`}
             place={result}
-            onPress={() => choose(result)}
+            onPress={() => {
+              search.setQuery('');
+              setPinning(result);
+            }}
           />
         ))}
-        {map ? (
-          <View style={[styles.tile, styles.map]}>
-            <MapView
-              provider={PROVIDER_GOOGLE}
-              style={StyleSheet.absoluteFill}
-              initialRegion={{
-                ...map,
-                latitudeDelta: 0.01,
-                longitudeDelta: 0.01,
-              }}
-              toolbarEnabled={false}
-              onRegionChangeComplete={(region, details) =>
-                details?.isGesture && drop(region.latitude, region.longitude)
-              }
-            />
-            <View style={styles.pin} pointerEvents="none">
-              <View style={styles.eye} />
-            </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Drop the pin on the map"
+          onPress={() => run(openMap)}
+          style={styles.tile}>
+          <View style={styles.pin}>
+            <View style={styles.eye} />
           </View>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Drop the pin on the map"
-            onPress={() => run(openMap)}
-            style={styles.tile}>
-            <View style={styles.pin}>
-              <View style={styles.eye} />
-            </View>
-            <Txt size={13} weight="semibold">
-              Drop the pin on the map
-            </Txt>
-          </Pressable>
-        )}
+          <Txt size={13} weight="semibold">
+            Drop the pin on the map
+          </Txt>
+        </Pressable>
       </Stack>
+      {pinning && (
+        <PinPicker
+          start={pinning}
+          onClose={() => setPinning(undefined)}
+          onDone={choose}
+        />
+      )}
     </Screen>
   );
 };
@@ -167,7 +145,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: 'rgba(255, 255, 255, 0.5)',
   },
-  map: {height: 280},
   pin: {
     width: 48,
     height: 48,

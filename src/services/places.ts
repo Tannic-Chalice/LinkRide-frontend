@@ -31,12 +31,11 @@ export const placeAt = async (
   const [place] = await request<Place[]>(
     `/geocode?lat=${latitude}&lng=${longitude}`,
   );
-  return (
-    place ?? {
-      name: 'Pinned place',
-      address: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
-      latitude,
-      longitude,
-    }
-  );
+  return {
+    name: place?.name ?? 'Pinned place',
+    address:
+      place?.address ?? `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+    latitude,
+    longitude,
+  };
 };

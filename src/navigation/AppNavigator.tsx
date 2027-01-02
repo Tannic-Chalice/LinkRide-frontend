@@ -11,6 +11,7 @@ import {
   AddCarScreen,
   CarInReviewScreen,
   CarRejectedScreen,
+  MyCarScreen,
 } from '../features/drive/carScreens';
 import {
   CodeLockedScreen,
@@ -292,6 +293,7 @@ const AppNavigator = () => {
         <Stack.Screen name="Report" component={ReportScreen} />
         <Stack.Screen name="ReportSent" component={ReportSentScreen} />
 
+        <Stack.Screen name="MyCar" component={MyCarScreen} />
         <Stack.Screen name="AddCar" component={AddCarScreen} />
         <Stack.Screen name="CarInReview" component={CarInReviewScreen} />
         <Stack.Screen name="CarRejected" component={CarRejectedScreen} />

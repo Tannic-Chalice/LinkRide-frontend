@@ -23,6 +23,7 @@ import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
+import PinPicker from '../../ui/PinPicker';
 import {usePlaceSearch} from '../../ui/usePlaceSearch';
 import {longDate} from '../../utils/words';
 
@@ -147,6 +148,7 @@ export const FindPlaceScreen = ({
 }: ScreenProps<'FindPlace'>) => {
   const {field} = route.params;
   const {query, setQuery, results, error} = usePlaceSearch();
+  const [pinning, setPinning] = useState<Place>();
   const {toast, show, run} = useAction();
   // Places to pick without typing. Search still works if these do not load.
   const {data: known = []} = useLoad(async () => {
@@ -203,10 +205,20 @@ export const FindPlaceScreen = ({
           <PlaceRow
             key={`${place.latitude},${place.longitude},${index}`}
             place={place}
-            onPress={() => choose(place)}
+            onPress={() => (results ? setPinning(place) : choose(place))}
           />
         ))}
       </Stack>
+      {pinning && (
+        <PinPicker
+          start={pinning}
+          onClose={() => setPinning(undefined)}
+          onDone={place => {
+            setPinning(undefined);
+            choose(place);
+          }}
+        />
+      )}
     </Screen>
   );
 };

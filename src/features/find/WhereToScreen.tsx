@@ -9,6 +9,7 @@ import {Place, placeAt} from '../../services/places';
 import {addRecent, getRecents} from '../../state/recents';
 import {Field} from '../../ui/Fields';
 import Icon, {IconName} from '../../ui/Icon';
+import PinPicker from '../../ui/PinPicker';
 import {Loading, Problem} from '../../ui/Message';
 import Route from '../../ui/Route';
 import Screen, {useAction} from '../../ui/Screen';
@@ -21,6 +22,8 @@ import {usePlaceSearch} from '../../ui/usePlaceSearch';
 const WhereToScreen = ({navigation, route}: ScreenProps<'WhereTo'>) => {
   const [goingHome, setGoingHome] = useState(!!route.params?.home);
   const [typing, setTyping] = useState(false);
+  // The place shown on the map, before it is used.
+  const [pinning, setPinning] = useState<Place>();
   const {query, setQuery, results, error: searchError} = usePlaceSearch();
   const {toast, show, run} = useAction();
   const {data, error, retry} = useLoad(async () => {
@@ -58,12 +61,26 @@ const WhereToScreen = ({navigation, route}: ScreenProps<'WhereTo'>) => {
       await choose(await placeAt(position.latitude, position.longitude));
     });
 
-  const row = (place: Place, icon: IconName) => (
+  const openMap = () =>
+    run(async () => {
+      const position = await getPosition();
+      setPinning(
+        position
+          ? await placeAt(position.latitude, position.longitude)
+          : campus,
+      );
+    });
+
+  const row = (
+    place: Place,
+    icon: IconName,
+    onPress: (chosen: Place) => void = choose,
+  ) => (
     <Pressable
       key={`${place.name}${place.address}`}
       accessibilityRole="button"
       accessibilityLabel={place.name}
-      onPress={() => choose(place)}
+      onPress={() => onPress(place)}
       style={styles.row}>
       <View style={styles.rowIcon}>
         <Icon name={icon} />
@@ -136,7 +153,7 @@ const WhereToScreen = ({navigation, route}: ScreenProps<'WhereTo'>) => {
       )}
       <View style={styles.sheet}>
         {results ? (
-          results.map(place => row(place, 'pin'))
+          results.map(place => row(place, 'pin', setPinning))
         ) : (
           <>
             <Pressable
@@ -151,11 +168,33 @@ const WhereToScreen = ({navigation, route}: ScreenProps<'WhereTo'>) => {
                 Use my location
               </Txt>
             </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Choose on the map"
+              onPress={openMap}
+              style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Icon name="search" />
+              </View>
+              <Txt size={16} weight="semibold">
+                Choose on the map
+              </Txt>
+            </Pressable>
             {recents.map(place => row(place, 'trips'))}
           </>
         )}
         {!!searchError && <Txt color={colors.muted}>{searchError}</Txt>}
       </View>
+      {pinning && (
+        <PinPicker
+          start={pinning}
+          onClose={() => setPinning(undefined)}
+          onDone={place => {
+            setPinning(undefined);
+            choose(place);
+          }}
+        />
+      )}
     </Screen>
   );
 };

@@ -21,6 +21,7 @@ import Avatar from '../../ui/Avatar';
 import {Button, RoundButton} from '../../ui/Button';
 import {Loading, Problem} from '../../ui/Message';
 import {ChipRow} from '../../ui/RideRow';
+import Icon from '../../ui/Icon';
 import RollingTitle from '../../ui/RollingTitle';
 import Screen from '../../ui/Screen';
 import Segments from '../../ui/Segments';
@@ -143,36 +144,26 @@ const RidesHome = ({
           selectedColor={lit}
           textColor={text}
         />
-        <View style={styles.topEnd}>
-          <RoundButton
-            icon="search"
-            label="Search"
-            size={44}
-            color={quiet}
-            iconColor={text}
-            onPress={() => navigation.navigate('WhereTo', {home: goingHome})}
-          />
-          <RoundButton
-            icon="bell"
-            label="Updates"
-            size={44}
-            color={quiet}
-            iconColor={text}
-            dot={!!top?.unread}
-            onPress={() => navigation.navigate('Notifications')}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="My profile"
-            onPress={() => navigation.navigate('Me')}>
-            <Avatar
-              name={top?.profile.fullName ?? ''}
-              userId={top?.profile.id}
-              size={48}
-            />
-          </Pressable>
-        </View>
+        <RoundButton
+          icon="bell"
+          label="Updates"
+          size={44}
+          color={quiet}
+          iconColor={text}
+          dot={!!top?.unread}
+          onPress={() => navigation.navigate('Notifications')}
+        />
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Search"
+        onPress={() => navigation.navigate('WhereTo', {home: goingHome})}
+        style={styles.search}>
+        <Icon name="search" />
+        <Txt size={16} weight="semibold" color={colors.muted}>
+          {goingHome ? 'Going somewhere else?' : 'Coming from somewhere else?'}
+        </Txt>
+      </Pressable>
 
       <Txt size={16} color={text} style={styles.lead}>
         {next
@@ -311,9 +302,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 26,
+    marginBottom: 14,
   },
-  topEnd: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  search: {
+    height: 54,
+    borderRadius: 27,
+    marginBottom: 24,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.white,
+  },
   lead: {marginLeft: 4},
   time: {marginLeft: -4, marginVertical: 2},
   person: {flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8},
