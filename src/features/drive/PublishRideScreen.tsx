@@ -94,6 +94,7 @@ const PublishRideScreen = ({navigation}: ScreenProps<'PublishRide'>) => {
             ac: offer.ac,
             trunkSpace: offer.bags,
           },
+          maxDetourMinutes: offer.detour,
         });
         resetOffer();
         navigation.replace('RidePublished', {

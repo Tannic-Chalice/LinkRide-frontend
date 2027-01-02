@@ -47,6 +47,9 @@ export type Booking = {
   status: BookingStatus;
   // Rupees. Null when the ride has no route.
   fareEstimate: number | null;
+  // What their stop adds to the drive, and when the driver would then arrive.
+  addedMinutes?: number | null;
+  driverArrivalTime?: string | null;
   rideId: string;
   passengerId: string;
   passengerRating: number | null;
@@ -120,6 +123,13 @@ export type Match = {
   walkToPickupMeters: number;
   walkFromDropMeters: number;
   fareEstimate: number;
+  // Where rider and driver meet: the pickup, or going home the drop.
+  meetPoint?: LatLng;
+  meetBy?: 'WALK' | 'AUTO';
+  meetMinutes?: number;
+  reachTime?: string;
+  // Outside the usual limits, shown because there is little else.
+  further?: boolean;
 };
 
 export type SearchOptions = {
@@ -142,7 +152,13 @@ export const DEFAULT_OPTIONS: SearchOptions = {
   walkFromDrop: 750,
 };
 
-// Rides that fit, the earliest first. `tolerance` is how many minutes from the
+// Whether the meeting point is where this rider gets out, not in.
+export const meetsAtDrop = ({meetPoint, drop}: Match) =>
+  !!meetPoint &&
+  meetPoint.latitude === drop.latitude &&
+  meetPoint.longitude === drop.longitude;
+
+// Rides that fit, the soonest first. `tolerance` is how many minutes from the
 // chosen time a pickup may be.
 export const searchRides = async (
   {origin, destination, time, options}: Search,
@@ -158,22 +174,37 @@ export const searchRides = async (
       timeToleranceMinutes: tolerance,
       maxWalkToPickupMeters: options.walkToPickup,
       maxWalkFromDropMeters: options.walkFromDrop,
+      // Without this the server only offers rides within a walk.
+      meetingPoints: true,
     },
   });
-  return matches.sort((a, b) => a.pickupTime.localeCompare(b.pickupTime));
+  // A server that sends arrival times has already put them in order.
+  return matches[0]?.reachTime
+    ? matches
+    : matches.sort((a, b) => a.pickupTime.localeCompare(b.pickupTime));
 };
 
-export const requestSeat = (match: Match, search: Search) =>
-  request<Booking>(`/rides/${match.rideId}/bookings`, {
+// `meetName` names the meeting point, so the driver goes there and not to
+// wherever the rider searched from.
+export const requestSeat = (
+  match: Match,
+  search: Search,
+  meetName?: string,
+) => {
+  const atDrop = meetsAtDrop(match);
+  // Better a vague label than one that sends the driver to the wrong place.
+  const meeting = match.meetPoint && (meetName ?? 'Pinned place');
+  return request<Booking>(`/rides/${match.rideId}/bookings`, {
     method: 'POST',
     body: {
       seatsRequested: search.options.seats,
       pickup: match.pickup,
       drop: match.drop,
-      pickupLabel: search.origin.name,
-      dropLabel: search.destination.name,
+      pickupLabel: (!atDrop && meeting) || search.origin.name,
+      dropLabel: (atDrop && meeting) || search.destination.name,
     },
   });
+};
 
 export const getBooking = (id: string) => request<Booking>(`/bookings/${id}`);
 
@@ -216,6 +247,9 @@ export const rateBooking = (id: string, stars: number, tags: string[]) =>
 
 export type RepeatFrequency = 'DAILY' | 'WEEKDAYS' | 'WEEKLY';
 
+// How many minutes a driver will go out of their way for riders, in total.
+export type Detour = 0 | 5 | 10;
+
 export type NewRide = {
   pickup: Place;
   destination: Place;
@@ -229,6 +263,7 @@ export type NewRide = {
     endDate?: string;
   };
   preferences: {quietRide: boolean; ac: boolean; trunkSpace: boolean};
+  maxDetourMinutes: Detour;
 };
 
 export const publishRide = (ride: NewRide) =>

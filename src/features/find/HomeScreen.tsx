@@ -28,7 +28,15 @@ import Segments from '../../ui/Segments';
 import {Title, Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
-import {capitalize, clock, day, dayPart, money, walk} from '../../utils/words';
+import {
+  capitalize,
+  clock,
+  day,
+  dayPart,
+  money,
+  getThere,
+  walk,
+} from '../../utils/words';
 
 const HALF_DAY_MINUTES = 720;
 
@@ -129,6 +137,8 @@ const RidesHome = ({
   const detail = (match: Match) =>
     goingHome
       ? match.originName
+      : match.meetBy
+      ? getThere(match)
       : `${walk(match.walkToPickupMeters)} to pickup`;
   const college = top ? shortName(top.college) : 'college';
 
@@ -274,7 +284,7 @@ const RidesHome = ({
             }
             title={match.driverName}
             text={[
-              goingHome ? match.originName : walk(match.walkToPickupMeters),
+              goingHome ? match.originName : getThere(match),
               day(match.pickupTime) !== 'today' &&
                 capitalize(day(match.pickupTime)),
             ]

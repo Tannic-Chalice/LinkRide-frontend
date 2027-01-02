@@ -3,7 +3,7 @@ import {Alert} from 'react-native';
 
 import {Nav} from '../navigation/routes';
 import {Place} from '../services/places';
-import {NewRide} from '../services/rides';
+import {Detour, NewRide} from '../services/rides';
 import {getMyVehicle, Vehicle} from '../services/vehicles';
 import {pad} from '../utils/date';
 
@@ -20,6 +20,7 @@ export type Offer = {
   quiet: boolean;
   ac: boolean;
   bags: boolean;
+  detour: Detour;
 };
 
 const DAY = 86400000;
@@ -38,6 +39,7 @@ const newOffer = (): Offer => {
     quiet: false,
     ac: true,
     bags: false,
+    detour: 10,
   };
 };
 
