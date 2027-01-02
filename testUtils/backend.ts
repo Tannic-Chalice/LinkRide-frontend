@@ -100,6 +100,7 @@ const newState = () => ({
   },
   vehicles: [car()],
   // The rides a search finds.
+  journeys: [] as object[],
   matches: [
     {
       rideId: 'ride-1',
@@ -280,6 +281,8 @@ const respond = ({method, path, body}: Call): [number, unknown?] => {
     case 'PUT /vehicles/:id':
       state.vehicles = [{...car('PENDING'), ...body}];
       return [200, state.vehicles[0]];
+    case 'POST /transit/journeys':
+      return [200, {journeys: state.journeys}];
     case 'POST /rides/search':
       return [200, {matches: state.matches}];
     case 'GET /rides/mine':
