@@ -11,7 +11,7 @@ export type Vehicle = {
   reviewStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   rejectionReason: string | null;
   // A picture of this make and model. There may be none at this address.
-  assetUrl: string;
+  assetUrl: string | null;
 };
 
 export type VehicleDraft = {

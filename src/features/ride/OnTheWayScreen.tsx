@@ -5,6 +5,7 @@ import {ScreenProps} from '../../navigation/routes';
 import {getTracking} from '../../services/rides';
 import {describeVehicle} from '../../services/vehicles';
 import Avatar from '../../ui/Avatar';
+import CarPicture from '../../ui/CarPicture';
 import {Button, Pill, RoundButton} from '../../ui/Button';
 import MapScreen from '../../ui/MapScreen';
 import Message, {Loading, Problem} from '../../ui/Message';
@@ -130,6 +131,9 @@ const OnTheWayScreen = ({navigation, route}: ScreenProps<'OnTheWay'>) => {
             {ride.vehicle && describeVehicle(ride.vehicle)}
           </Txt>
         </View>
+        {ride.vehicle && (
+          <CarPicture url={ride.vehicle.assetUrl} width={96} height={60} />
+        )}
       </View>
     </MapScreen>
   );
@@ -159,8 +163,16 @@ export const DriverArrivedScreen = ({
         label: 'Scan their QR',
         onPress: () => navigation.replace('ScanCode', {bookingId, driver}),
       }}
-      link={{label: 'Back to the map', onPress: navigation.goBack}}
-    />
+      link={{label: 'Back to the map', onPress: navigation.goBack}}>
+      {data.ride.vehicle && (
+        <CarPicture
+          url={data.ride.vehicle.assetUrl}
+          width="100%"
+          height={170}
+          style={styles.arrived}
+        />
+      )}
+    </Message>
   );
 };
 
@@ -183,6 +195,7 @@ export const NotMovingYetScreen = ({
 
 const styles = StyleSheet.create({
   flex: {flex: 1},
+  arrived: {alignSelf: 'stretch', marginTop: 24},
   big: {marginVertical: 4},
   hint: {marginTop: 16, marginBottom: 8},
   actions: {
