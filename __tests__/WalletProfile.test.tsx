@@ -53,6 +53,7 @@ it('adds a saved place and deletes one', async () => {
   await type('Address', 'Nagarbhavi');
   await wait(2000);
   await press('Nagarbhavi Circle');
+  await press('Use this spot');
   await press('Save place');
   expect(called('POST', '/favorites')[0].body).toMatchObject({
     label: 'Gym',

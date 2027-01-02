@@ -81,6 +81,7 @@ export type Routes = {
   ReportSent: {aboutPerson: boolean};
 
   // Drive
+  MyCar: {car: Vehicle};
   AddCar: {car?: Vehicle} | undefined;
   CarInReview: undefined;
   CarRejected: {car: Vehicle};

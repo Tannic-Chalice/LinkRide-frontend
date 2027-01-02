@@ -6,6 +6,7 @@ import {ApiError} from '../../services/api';
 import {formatPlate, getMyVehicle, saveVehicle} from '../../services/vehicles';
 import {Button} from '../../ui/Button';
 import CarPicker from '../../ui/CarPicker';
+import CarPicture from '../../ui/CarPicture';
 import {Field, Stack, ToggleRow} from '../../ui/Fields';
 import Message from '../../ui/Message';
 import Screen, {useAction} from '../../ui/Screen';
@@ -21,6 +22,51 @@ const splitCar = (text: string) => {
   const words = text.trim().replace(/\s+/g, ' ');
   const make = words.match(LONG_MAKES)?.[1] ?? words.split(' ')[0];
   return {carMake: make, carModel: words.slice(make.length).trim()};
+};
+
+// The approved car, as the college admin saw it.
+export const MyCarScreen = ({route}: ScreenProps<'MyCar'>) => {
+  const {car} = route.params;
+  const rows = [
+    ['Number plate', formatPlate(car.numberPlate)],
+    ['Colour', car.colour || 'Not given'],
+    ['Seats for riders', String(car.noOfSeats)],
+    ['AC', car.hasAc ? 'Yes' : 'No'],
+    ['Status', 'Approved'],
+  ];
+  return (
+    <Screen color={colors.orange} back>
+      <Title size={48} style={{marginBottom: 12}}>
+        {`${car.carMake}\n${car.carModel}`}
+      </Title>
+      <CarPicture url={car.assetUrl} />
+      <View
+        style={{
+          marginTop: 20,
+          borderRadius: 32,
+          paddingHorizontal: 24,
+          paddingVertical: 8,
+          backgroundColor: colors.white,
+        }}>
+        {rows.map(([label, value]) => (
+          <View
+            key={label}
+            style={{
+              minHeight: 58,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 16,
+            }}>
+            <Txt color={colors.muted}>{label}</Txt>
+            <Txt size={16} weight="semibold">
+              {value}
+            </Txt>
+          </View>
+        ))}
+      </View>
+    </Screen>
+  );
 };
 
 // Adds a car, or fixes a rejected one.

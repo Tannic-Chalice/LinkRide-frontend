@@ -5,7 +5,6 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {Nav} from '../navigation/routes';
 import {getMode} from '../state/mode';
-import {openOfferRide} from '../state/offer';
 import Icon, {IconName} from './Icon';
 import {Txt} from './Text';
 import {colors} from './theme';
@@ -64,8 +63,8 @@ const BottomNav = ({active}: {active: Tab | 'none'}) => {
       {item('Trips')}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Offer a ride"
-        onPress={() => openOfferRide(navigation)}
+        accessibilityLabel="Drive"
+        onPress={() => navigation.navigate('DriverHome')}
         style={[styles.plus, active === 'none' && styles.plusOn]}>
         <Icon name="plus" />
       </Pressable>

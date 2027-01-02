@@ -125,7 +125,7 @@ const MeScreen = ({navigation}: ScreenProps<'Me'>) => {
             : 'Needs a fix',
           () => {
             if (car?.reviewStatus === 'APPROVED') {
-              navigation.navigate('DriverHome');
+              navigation.navigate('MyCar', {car});
             } else {
               openCar(navigation, car);
             }
