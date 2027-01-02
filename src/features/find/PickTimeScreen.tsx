@@ -20,12 +20,7 @@ const STEP_WIDTH = 14;
 const TICKS = 25;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The usual times to and from college, so most rides need no dragging.
-const USUAL = [
-  {label: '8 am', hour: 8},
-  {label: '9 am', hour: 9},
-  {label: '1 pm', hour: 13},
-  {label: '5 pm', hour: 17},
-];
+const USUAL = [8, 9, 13, 17, 18, 19, 20, 21];
 
 const withDay = (time: Date, date: Date) =>
   new Date(
@@ -88,6 +83,7 @@ const PickTimeScreen = ({navigation, route}: ScreenProps<'PickTime'>) => {
       move(((toMorning ? -12 : 12) * 60) / STEP, time);
     }
   };
+  const noMorning = !morning && time.getTime() - 12 * 60 * MINUTE <= Date.now();
   const usual = (hour: number) =>
     new Date(time.getFullYear(), time.getMonth(), time.getDate(), hour);
 
@@ -204,32 +200,30 @@ const PickTimeScreen = ({navigation, route}: ScreenProps<'PickTime'>) => {
         })}
       </View>
       <View style={styles.usual}>
-        {USUAL.map(({label, hour}) => {
-          const at = usual(hour);
-          const gone = at.getTime() <= Date.now();
-          const selected = at.getTime() === time.getTime();
-          return (
-            <Pressable
-              key={label}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              accessibilityState={{disabled: gone}}
-              disabled={gone}
-              onPress={() => setTime(at)}
-              style={[
-                styles.chip,
-                selected && styles.chipOn,
-                gone && styles.gone,
-              ]}>
-              <Txt
-                size={15}
-                weight="semibold"
-                color={selected ? colors.lime : colors.ink}>
-                {label}
-              </Txt>
-            </Pressable>
-          );
-        })}
+        {USUAL.map(usual)
+          .filter(at => at.getTime() > Date.now())
+          .slice(0, 4)
+          .map(at => {
+            const hour = at.getHours();
+            const label = `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`;
+            const selected = at.getTime() === time.getTime();
+            return (
+              <Pressable
+                key={label}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                accessibilityState={{selected}}
+                onPress={() => setTime(at)}
+                style={[styles.chip, selected && styles.chipOn]}>
+                <Txt
+                  size={15}
+                  weight="semibold"
+                  color={selected ? colors.lime : colors.ink}>
+                  {label}
+                </Txt>
+              </Pressable>
+            );
+          })}
       </View>
       <View {...pan.panHandlers}>
         <Title size={120} center lines={1} style={styles.time}>
@@ -245,22 +239,30 @@ const PickTimeScreen = ({navigation, route}: ScreenProps<'PickTime'>) => {
               −15
             </Txt>
           </Pressable>
-          {[true, false].map(am => (
-            <Pressable
-              key={String(am)}
-              accessibilityRole="radio"
-              accessibilityLabel={am ? 'AM' : 'PM'}
-              accessibilityState={{selected: am === morning}}
-              onPress={() => halfDay(am)}
-              style={[styles.half, am === morning && styles.chipOn]}>
-              <Txt
-                size={15}
-                weight="bold"
-                color={am === morning ? colors.lime : colors.ink}>
-                {am ? 'AM' : 'PM'}
-              </Txt>
-            </Pressable>
-          ))}
+          {[true, false].map(am => {
+            const gone = am && noMorning;
+            return (
+              <Pressable
+                key={String(am)}
+                accessibilityRole="radio"
+                accessibilityLabel={am ? 'AM' : 'PM'}
+                accessibilityState={{selected: am === morning, disabled: gone}}
+                disabled={gone}
+                onPress={() => halfDay(am)}
+                style={[
+                  styles.half,
+                  am === morning && styles.chipOn,
+                  gone && styles.gone,
+                ]}>
+                <Txt
+                  size={15}
+                  weight="bold"
+                  color={am === morning ? colors.lime : colors.ink}>
+                  {am ? 'AM' : 'PM'}
+                </Txt>
+              </Pressable>
+            );
+          })}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="15 minutes later"
@@ -309,7 +311,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.45)',
   },
   dayOn: {backgroundColor: colors.ink},
-  usual: {flexDirection: 'row', gap: 7, marginTop: 10},
+  usual: {flexDirection: 'row', gap: 7, marginTop: 10, minHeight: 42},
   chip: {
     flexGrow: 1,
     height: 42,

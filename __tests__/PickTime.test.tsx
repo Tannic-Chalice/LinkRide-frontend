@@ -60,12 +60,25 @@ it('jumps to a usual time', async () => {
   expect(picked()).toBe('5:00 evening');
 });
 
-it('will not jump to a time that has gone', async () => {
+it('only offers usual times that are still ahead', async () => {
+  jest.setSystemTime(new Date(2027, 0, 4, 19, 0));
   await open();
-  expect(find('8 am', 'accessibilityState').props.accessibilityState).toEqual({
-    disabled: true,
-  });
+  expect(text()).toContain('8 pm');
+  expect(text()).toContain('9 pm');
+  expect(text()).not.toContain('8 am');
+  expect(text()).not.toContain('5 pm');
   await press(new Date(2027, 0, 5).toDateString());
   await press('8 am');
   expect(picked()).toBe('8:00 morning');
+});
+
+it('does not switch to a morning that has gone', async () => {
+  await open();
+  await press('PM');
+  jest.setSystemTime(new Date(2027, 0, 4, 11, 0));
+  await press('15 minutes later');
+  expect(find('AM', 'accessibilityState').props.accessibilityState).toEqual({
+    selected: false,
+    disabled: true,
+  });
 });
