@@ -1,9 +1,10 @@
 import React, {useEffect, useState} from 'react';
-import {View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
 import {ApiError} from '../../services/api';
 import {formatPlate, getMyVehicle, saveVehicle} from '../../services/vehicles';
+import {openOfferRide} from '../../state/offer';
 import {Button} from '../../ui/Button';
 import CarPicker from '../../ui/CarPicker';
 import CarPicture from '../../ui/CarPicture';
@@ -11,7 +12,7 @@ import {Field, Stack, ToggleRow} from '../../ui/Fields';
 import Message from '../../ui/Message';
 import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
-import {colors} from '../../ui/theme';
+import {colors, textOn} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
 
 // Makes that are more than one word long.
@@ -24,46 +25,67 @@ const splitCar = (text: string) => {
   return {carMake: make, carModel: words.slice(make.length).trim()};
 };
 
-// The approved car, as the college admin saw it.
-export const MyCarScreen = ({route}: ScreenProps<'MyCar'>) => {
+// The approved car, shown off.
+export const MyCarScreen = ({navigation, route}: ScreenProps<'MyCar'>) => {
   const {car} = route.params;
-  const rows = [
-    ['Number plate', formatPlate(car.numberPlate)],
-    ['Colour', car.colour || 'Not given'],
-    ['Seats for riders', String(car.noOfSeats)],
-    ['AC', car.hasAc ? 'Yes' : 'No'],
-    ['Status', 'Approved'],
-  ];
-  return (
-    <Screen color={colors.orange} back>
-      <Title size={48} style={{marginBottom: 12}}>
-        {`${car.carMake}\n${car.carModel}`}
+  const fact = (color: string, value: string, label: string) => (
+    <View style={[styles.fact, {backgroundColor: color}]}>
+      <Title size={30} color={textOn(color)} lines={1} minimumFontScale={0.4}>
+        {value}
       </Title>
-      <CarPicture url={car.assetUrl} />
+      <Txt size={13} color={textOn(color)}>
+        {label}
+      </Txt>
+    </View>
+  );
+  return (
+    <Screen
+      color={colors.orange}
+      back
+      footer={
+        <Button
+          label="Offer a ride"
+          onPress={() => openOfferRide(navigation)}
+        />
+      }>
+      <Txt size={16} weight="semibold" style={styles.make}>
+        {car.carMake}
+      </Txt>
+      <Title
+        size={72}
+        lines={1}
+        minimumFontScale={0.4}
+        // The usual tight line cuts the dots off an "i" at this size.
+        style={styles.model}>
+        {car.carModel}
+      </Title>
+      <View style={styles.stage}>
+        <View style={styles.floor} />
+        <CarPicture url={car.assetUrl} width="100%" height={230} bare />
+      </View>
       <View
-        style={{
-          marginTop: 20,
-          borderRadius: 32,
-          paddingHorizontal: 24,
-          paddingVertical: 8,
-          backgroundColor: colors.white,
-        }}>
-        {rows.map(([label, value]) => (
-          <View
-            key={label}
-            style={{
-              minHeight: 58,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 16,
-            }}>
-            <Txt color={colors.muted}>{label}</Txt>
-            <Txt size={16} weight="semibold">
-              {value}
-            </Txt>
-          </View>
-        ))}
+        accessible
+        accessibilityLabel={`Number plate ${formatPlate(car.numberPlate)}`}
+        style={styles.plate}>
+        <View style={styles.country}>
+          <Txt size={11} weight="bold" color={colors.white}>
+            IND
+          </Txt>
+        </View>
+        <Title size={30} lines={1} minimumFontScale={0.5} style={styles.number}>
+          {formatPlate(car.numberPlate)}
+        </Title>
+      </View>
+      <View style={styles.facts}>
+        {fact(colors.ink, String(car.noOfSeats), 'Seats for riders')}
+        {fact(colors.blue, car.hasAc ? 'Yes' : 'No', 'AC')}
+        {fact(colors.white, car.colour || '—', 'Colour')}
+      </View>
+      <View style={styles.approved}>
+        <View style={styles.tick} />
+        <Txt size={13} weight="semibold">
+          Approved by your college
+        </Txt>
       </View>
     </Screen>
   );
@@ -224,3 +246,56 @@ export const CarRejectedScreen = ({
     </Message>
   );
 };
+
+const styles = StyleSheet.create({
+  model: {lineHeight: 88, marginBottom: -16},
+  make: {marginTop: 18, marginLeft: 4},
+  stage: {marginHorizontal: -8, marginTop: 8, minHeight: 40},
+  // A soft patch under the wheels, so the car does not float.
+  floor: {
+    position: 'absolute',
+    left: 24,
+    right: 24,
+    bottom: 12,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(20, 18, 15, 0.14)',
+  },
+  plate: {
+    alignSelf: 'center',
+    maxWidth: '100%',
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    marginTop: 16,
+    borderRadius: 14,
+    borderWidth: 3,
+    borderColor: colors.ink,
+    overflow: 'hidden',
+    backgroundColor: colors.white,
+  },
+  country: {
+    justifyContent: 'flex-end',
+    paddingHorizontal: 7,
+    paddingBottom: 8,
+    backgroundColor: colors.blue,
+  },
+  number: {flexShrink: 1, paddingHorizontal: 16, paddingVertical: 8},
+  facts: {flexDirection: 'row', gap: 10, marginTop: 24},
+  fact: {
+    flex: 1,
+    height: 104,
+    borderRadius: 28,
+    paddingHorizontal: 14,
+    paddingVertical: 16,
+    justifyContent: 'space-between',
+  },
+  approved: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 18,
+    marginBottom: 8,
+  },
+  tick: {width: 10, height: 10, borderRadius: 5, backgroundColor: colors.ink},
+});
