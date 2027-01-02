@@ -95,6 +95,17 @@ export const money = (amount: number | null | undefined) =>
 export const walk = (meters: number) =>
   `${Math.max(1, Math.round(meters / 80))} min walk`;
 
+// How a rider gets to where they are picked up. Older servers only send the
+// distance.
+export const getThere = (match: {
+  meetBy?: 'WALK' | 'AUTO';
+  meetMinutes?: number;
+  walkToPickupMeters: number;
+}) =>
+  match.meetBy
+    ? `${match.meetBy === 'AUTO' ? 'Auto' : 'Walk'} ${match.meetMinutes} min`
+    : walk(match.walkToPickupMeters);
+
 export const minutesUntil = (value: Date | string) =>
   Math.max(1, Math.round((toDate(value).getTime() - Date.now()) / 60000));
 

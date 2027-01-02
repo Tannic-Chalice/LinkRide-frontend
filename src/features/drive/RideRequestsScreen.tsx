@@ -84,10 +84,14 @@ const RideRequestsScreen = ({navigation}: ScreenProps<'RideRequests'>) => {
                 {booking.pickupLabel ?? booking.ride.pickupName}
               </Title>
               <Txt size={13} color={text}>
-                {booking.pickupOffRouteMeters != null &&
-                  `${(booking.pickupOffRouteMeters / 1000).toFixed(
-                    1,
-                  )} km off your way`}
+                {booking.addedMinutes != null && booking.driverArrivalTime
+                  ? `+${booking.addedMinutes} min, you reach at ${clock(
+                      booking.driverArrivalTime,
+                    )}`
+                  : booking.pickupOffRouteMeters != null &&
+                    `${(booking.pickupOffRouteMeters / 1000).toFixed(
+                      1,
+                    )} km off your way`}
               </Txt>
             </View>
             <View style={styles.actions}>

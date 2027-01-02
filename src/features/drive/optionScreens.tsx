@@ -29,6 +29,7 @@ import {longDate} from '../../utils/words';
 
 const PATTERNS = ['Daily', 'Weekdays', 'Weekly'] as const;
 const LENGTHS = [1, 3, 6] as const;
+const DETOURS = [0, 5, 10] as const;
 
 export const RideOptionsScreen = ({navigation}: ScreenProps<'RideOptions'>) => {
   const offer = useOffer();
@@ -100,6 +101,15 @@ export const RideOptionsScreen = ({navigation}: ScreenProps<'RideOptions'>) => {
           label="Room for bags"
           value={offer.bags}
           onChange={bags => updateOffer({bags})}
+        />
+        <Txt weight="semibold" style={styles.label}>
+          How far out of your way?
+        </Txt>
+        <Choices
+          options={DETOURS}
+          value={offer.detour}
+          format={minutes => (minutes ? `${minutes} min` : 'None')}
+          onChange={detour => updateOffer({detour})}
         />
         <Txt weight="semibold" style={styles.label}>
           Repeat

@@ -15,7 +15,7 @@ import Screen from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
 import {CARD_COLORS, colors, textOn} from '../../ui/theme';
 import {useLoad} from '../../ui/useLoad';
-import {clock, day, money, plural, walk} from '../../utils/words';
+import {clock, day, getThere, money, plural} from '../../utils/words';
 
 const RideListScreen = ({navigation, route}: ScreenProps<'RideList'>) => {
   const {search} = route.params;
@@ -103,8 +103,9 @@ const RideListScreen = ({navigation, route}: ScreenProps<'RideList'>) => {
                     {match.driverName}
                   </Txt>
                   <Txt size={12} color={text}>
-                    {walk(match.walkToPickupMeters)} ·{' '}
-                    {plural(match.availableSeats, 'seat')}
+                    {getThere(match)} · {plural(match.availableSeats, 'seat')}
+                    {match.reachTime && ` · Reach ${clock(match.reachTime)}`}
+                    {match.further && ' · Further than usual'}
                   </Txt>
                 </View>
               </View>

@@ -2,14 +2,17 @@ import React from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {ScreenProps} from '../../navigation/routes';
-import {requestSeat} from '../../services/rides';
+import {placeAt} from '../../services/places';
+import {meetsAtDrop, requestSeat} from '../../services/rides';
 import {formatPlate} from '../../services/vehicles';
 import Avatar from '../../ui/Avatar';
 import {Button} from '../../ui/Button';
 import CarPicture from '../../ui/CarPicture';
+import RideMap from '../../ui/RideMap';
 import Screen, {useAction} from '../../ui/Screen';
 import {Title, Txt} from '../../ui/Text';
 import {colors} from '../../ui/theme';
+import {useLoad} from '../../ui/useLoad';
 import {parseDate} from '../../utils/date';
 import {clock, first, money, plural, walk} from '../../utils/words';
 
@@ -17,10 +20,16 @@ const RideDetailsScreen = ({navigation, route}: ScreenProps<'RideDetails'>) => {
   const {match, search} = route.params;
   const {toast, busy, run} = useAction();
   const date = parseDate(match.pickupTime);
+  const {meetPoint} = match;
+  const atDrop = meetsAtDrop(match);
+  // The name of the meeting point. The ride can be asked for without it.
+  const {data: meeting} = useLoad(async () =>
+    meetPoint ? placeAt(meetPoint.latitude, meetPoint.longitude) : null,
+  );
 
   const ask = () =>
     run(async () => {
-      const {bookingId} = await requestSeat(match, search);
+      const {bookingId} = await requestSeat(match, search, meeting?.name);
       navigation.replace('RequestSent', {bookingId});
     });
 
@@ -65,10 +74,15 @@ const RideDetailsScreen = ({navigation, route}: ScreenProps<'RideDetails'>) => {
           <View style={styles.stops}>
             <View>
               <Txt size={17} weight="semibold" numberOfLines={1}>
-                Near {search.origin.name}
+                {meetPoint ? '' : 'Near '}
+                {search.origin.name}
               </Txt>
               <Txt size={13} color={colors.muted}>
-                {walk(match.walkToPickupMeters)} for you
+                {meetPoint
+                  ? atDrop
+                    ? 'From campus'
+                    : 'Your starting point'
+                  : `${walk(match.walkToPickupMeters)} for you`}
               </Txt>
             </View>
             <View>
@@ -81,6 +95,24 @@ const RideDetailsScreen = ({navigation, route}: ScreenProps<'RideDetails'>) => {
             </View>
           </View>
         </View>
+        {meetPoint && (
+          <View style={styles.meet}>
+            <Txt size={17} weight="semibold" numberOfLines={1}>
+              {atDrop ? 'Get off at' : 'Meet at'} {meeting?.name ?? '…'}
+            </Txt>
+            <Txt size={13} color={colors.muted}>
+              {match.meetBy === 'AUTO' ? 'Auto' : 'Walk'} about{' '}
+              {match.meetMinutes} min
+              {match.reachTime && ` · reach ${clock(match.reachTime)}`}
+            </Txt>
+            <View style={styles.map}>
+              <RideMap
+                stops={[atDrop ? search.destination : search.origin, meetPoint]}
+                bottom={0}
+              />
+            </View>
+          </View>
+        )}
         <View style={styles.car}>
           <View style={styles.plate}>
             <Txt size={13} weight="bold">
@@ -148,6 +180,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.orange,
   },
   stops: {flex: 1, gap: 22},
+  meet: {marginTop: 16},
+  map: {height: 130, marginTop: 10, borderRadius: 18, overflow: 'hidden'},
   car: {
     height: 84,
     flexDirection: 'row',
